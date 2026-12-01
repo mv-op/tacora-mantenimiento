@@ -1,0 +1,20 @@
+{# Dónde está la falla, en una línea: la máquina en negrita › la pieza (último nivel). La cadena completa del árbol  #}
+{# solo aparece si hay niveles en medio, plegada en "Ver ruta completa". Recibe ticket.                            #}
+{% with ancestros=ticket.nodo.ancestros %}
+  <div class="mt-5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+    <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">Dónde</h2>
+    <p class="text-lg leading-snug">
+      <strong class="font-bold text-slate-900">{{ ancestros.0.nombre }}</strong>
+      {% if ancestros|length > 1 %}
+        <span class="text-slate-400">›</span> <span class="font-medium text-slate-700">{{ ticket.nodo.nombre }}</span>
+        <span class="text-sm text-slate-500">({{ ticket.nodo.get_nivel_display|lower }})</span>
+      {% endif %}
+    </p>
+  </div>
+  {% if ancestros|length > 2 %}
+    <details class="mt-1 text-sm text-slate-500">
+      <summary class="cursor-pointer font-semibold">Ver ruta completa</summary>
+      <p class="mt-1">{{ ticket.nodo.ruta }}</p>
+    </details>
+  {% endif %}
+{% endwith %}

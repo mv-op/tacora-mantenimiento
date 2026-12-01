@@ -75,7 +75,10 @@ class ContenidoTests(Base):
         self.assertContains(r, "Turno 2")
         self.assertContains(r, "Grupo 3")
         self.assertContains(r, "Publicó: <strong class=\"text-slate-700\">luis</strong>", html=False)
-        self.assertContains(r, "Laminadora 6 › Corte")  # ruta del activo
+        # Dónde: la máquina como título y la pieza debajo, sin la cadena intermedia del árbol (Corte).
+        self.assertContains(r, '<h3 class="mt-3 text-lg font-bold leading-snug text-slate-900">Laminadora 6</h3>', html=False)
+        self.assertContains(r, '<p class="font-medium leading-snug text-slate-600">Cuchilla</p>', html=False)
+        self.assertNotContains(r, "Laminadora 6 › Corte")
 
     def test_orden_y_agrupacion_por_dia_y_turno(self):
         # Horas fijas (ayer y anteayer, hora Bogotá) para que la prueba no dependa de la hora en que corre.

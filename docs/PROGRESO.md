@@ -91,6 +91,9 @@ Ya están reflejadas en `docs/PLAN.md` y `CLAUDE.md` cuando aplica.
     siempre abierto, al final, con sombreado rojo y confirmación.
     La misma cabecera de color (`tickets/_cabecera.html`) va en las tarjetas de la bandeja, mis órdenes y mis
     reportes, y en la ficha del reporte: criticidad, número, turno y grupo, fecha y hora.
+    Tarjetas, ficha y bitácora: la **máquina** es el título y debajo va solo la pieza (último nivel), sin la cadena
+    del árbol; "qué pasó" con aire y barra a la izquierda. En la ficha, "Qué pasó" va primero y grande, y "Dónde"
+    en una línea (`tickets/_donde.html`, ruta completa plegada solo si hay niveles en medio).
     Además, el CSS y el JavaScript se enlazan con `?v=<fecha del archivo>` (`{% estatico %}`, `apps/core/templatetags/
     estaticos.py`): tras cada actualización el navegador descarga la versión nueva en vez de usar una copia vieja.
 
