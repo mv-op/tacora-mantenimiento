@@ -1,3 +1,3 @@
 {% for mensaje in messages %}
-  <div class="mb-4 rounded-xl p-4 {% if mensaje.tags == 'success' %}bg-green-100 text-green-900{% else %}bg-blue-100 text-blue-900{% endif %}">{{ mensaje }}</div>
+  <div class="aviso mb-4 {% if mensaje.tags == 'success' %}aviso-bien{% elif mensaje.tags == 'error' %}aviso-error{% elif mensaje.tags == 'warning' %}aviso-atencion{% else %}aviso-info{% endif %}">{{ mensaje }}</div>
 {% endfor %}

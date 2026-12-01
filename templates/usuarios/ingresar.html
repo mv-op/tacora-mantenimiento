@@ -6,7 +6,7 @@
     <h1 class="text-2xl font-bold">Ingresar</h1>
     <p class="mt-1 text-slate-600">CMMS Tecnosur Mantenimiento</p>
 
-    {% if error %}<div class="mt-4 rounded-xl bg-red-100 p-4 text-red-800">{{ error }}</div>{% endif %}
+    {% if error %}<div class="aviso aviso-error mt-4">{{ error }}</div>{% endif %}
 
     {# autocomplete="off": se le pide al navegador que no guarde la contraseña. #}
     <form method="post" autocomplete="off" class="mt-6 space-y-4">
@@ -23,7 +23,7 @@
         <input name="clave" type="password" required autocomplete="off" data-lpignore="true"
                class="mt-1 w-full rounded-xl border border-slate-300 px-4 py-4 text-lg">
       </label>
-      <button type="submit" class="w-full rounded-xl bg-blue-600 px-6 py-4 text-lg font-semibold text-white">Ingresar</button>
+      <button type="submit" class="boton boton-principal w-full">Ingresar</button>
     </form>
   </div>
 {% endblock %}

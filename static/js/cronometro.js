@@ -5,7 +5,7 @@
   // Solo color de texto (sin fondos): a tiempo en gris, por vencer en ámbar, vencido en rojo.
   const COLORES = {
     verde: "text-slate-500",
-    amarillo: "text-amber-700",
+    amarillo: "text-amber-800",
     rojo: "text-red-600 font-bold",
   };
   const TODAS = Object.values(COLORES).join(" ").split(" ");

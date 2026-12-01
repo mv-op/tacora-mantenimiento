@@ -1,12 +1,12 @@
-{% load static iconos %}<!doctype html>
+{% load static iconos estaticos %}<!doctype html>
 <html lang="es">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="csrf-token" content="{{ csrf_token }}">
   <title>{% block titulo %}Mantenimiento{% endblock %}</title>
-  <link rel="stylesheet" href="{% static 'css/app.css' %}">
-  <script src="{% static 'vendor/htmx.min.js' %}" defer></script>
+  <link rel="stylesheet" href="{% estatico 'css/app.css' %}">
+  <script src="{% estatico 'vendor/htmx.min.js' %}" defer></script>
 </head>
 <body class="min-h-screen bg-slate-100 text-slate-900" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
       {% if user.is_authenticated %}data-usuario="{{ user.pk }}" data-url-enviar="{% url 'enviar_reporte' %}"
@@ -47,7 +47,7 @@
   <div id="avisos" class="fixed right-4 top-24 z-30 flex w-[min(26rem,calc(100%-2rem))] flex-col gap-2"></div>
   {% if user.rol == "coordinador" or user.rol == "tecnico" %}
     <button type="button" id="activar-sonido" hidden
-            class="fixed bottom-24 left-4 z-30 rounded-full bg-amber-500 px-5 py-3 font-semibold text-white shadow-lg sm:bottom-4">
+            class="boton boton-principal fixed bottom-24 left-4 z-30 rounded-full px-5 py-3 text-base shadow-lg sm:bottom-4">
       {% icono "campana" %} Activar sonido
     </button>
   {% endif %}
@@ -55,11 +55,22 @@
   <div id="aviso-flotante" hidden class="fixed inset-x-4 bottom-4 z-30 mx-auto max-w-md rounded-xl bg-slate-900 p-4 text-center text-white shadow-xl"></div>
 
   {% if user.is_authenticated %}
+    {# Confirmación antes de enviar un formulario con data-confirmar (ver formularios.js). #}
+    <dialog id="confirmar" aria-labelledby="confirmar-titulo"
+            class="m-auto w-[min(28rem,calc(100%-2rem))] rounded-2xl bg-white p-6 text-center shadow-xl backdrop:bg-black/60">
+      <p id="confirmar-titulo" data-titulo class="text-xl font-bold text-slate-900"></p>
+      <p data-detalle class="mt-2 text-slate-600"></p>
+      <div class="mt-6 grid gap-3">
+        <button type="button" data-si class="boton boton-principal w-full">Sí, confirmar</button>
+        <button type="button" data-no class="boton boton-secundario w-full">Cancelar</button>
+      </div>
+    </dialog>
+
     <div id="aviso-inactividad" hidden class="fixed inset-0 z-20 flex items-center justify-center bg-black/60 p-4">
       <div class="w-full max-w-sm rounded-2xl bg-white p-6 text-center shadow-xl">
         <p class="text-xl font-bold">¿Sigue ahí?</p>
         <p class="mt-2 text-slate-600">Su sesión se cerrará en <span id="aviso-segundos">60</span> segundos por inactividad.</p>
-        <button type="button" id="seguir-conectado" class="mt-6 w-full rounded-xl bg-blue-600 px-6 py-4 text-lg font-semibold text-white">Seguir conectado</button>
+        <button type="button" id="seguir-conectado" class="boton boton-principal mt-6 w-full">Seguir conectado</button>
       </div>
     </div>
   {% endif %}
@@ -99,10 +110,10 @@
   </script>
 
   {% if user.is_authenticated %}
-  <script src="{% static 'js/formularios.js' %}"></script>
-  <script src="{% static 'js/reportes.js' %}"></script>
-  <script src="{% static 'js/cronometro.js' %}"></script>
-  <script src="{% static 'js/notificaciones.js' %}"></script>
+  <script src="{% estatico 'js/formularios.js' %}"></script>
+  <script src="{% estatico 'js/reportes.js' %}"></script>
+  <script src="{% estatico 'js/cronometro.js' %}"></script>
+  <script src="{% estatico 'js/notificaciones.js' %}"></script>
   <script>
     // Cierre por inactividad. El servidor es quien manda; aquí solo se avisa un minuto antes.
     // Tocar o escribir cuenta como uso y se informa al servidor como máximo una vez por minuto.

@@ -28,19 +28,19 @@ class TipoNotificacion(models.TextChoices):
 
 TIPOS_SLA = [TipoNotificacion.SLA_POR_VENCER, TipoNotificacion.SLA_VENCIDO]
 
-# Color de cada tipo, con la paleta de 4 colores: azul = información, ámbar = atención, rojo = crítico o vencido,
-# verde = resuelto o cerrado; gris = lo demás. Clases completas para que Tailwind las encuentre.
+# Color de cada tipo, con el semáforo: rojo = crítico o vencido, ámbar = atención, verde = resuelto o cerrado;
+# gris = lo demás (el azul se reserva para lo que se toca). La tarjeta es blanca con un borde de color a la izquierda.
+# Clases completas para que Tailwind las encuentre.
 T = TipoNotificacion
-AZUL = {"tarjeta": "border-blue-500 bg-blue-50", "etiqueta": "bg-blue-600 text-white"}
-AMBAR = {"tarjeta": "border-amber-500 bg-amber-50", "etiqueta": "bg-amber-500 text-white"}
-ROJO = {"tarjeta": "border-red-600 bg-red-50", "etiqueta": "bg-red-600 text-white"}
-VERDE = {"tarjeta": "border-green-600 bg-green-50", "etiqueta": "bg-green-600 text-white"}
-GRIS = {"tarjeta": "border-slate-400 bg-white", "etiqueta": "bg-slate-600 text-white"}
+AMBAR = {"tarjeta": "border-amber-500 bg-white", "etiqueta": "pastilla pastilla-ambar"}
+ROJO = {"tarjeta": "border-red-600 bg-white", "etiqueta": "pastilla pastilla-roja"}
+VERDE = {"tarjeta": "border-green-600 bg-white", "etiqueta": "pastilla pastilla-verde"}
+GRIS = {"tarjeta": "border-slate-300 bg-white", "etiqueta": "pastilla pastilla-gris sin-punto"}
 ESTILOS = {
-    T.NUEVO_REPORTE: AZUL,
+    T.NUEVO_REPORTE: GRIS,
     T.REPORTE_CRITICO: ROJO,
-    T.TICKET_ASIGNADO: AZUL,
-    T.TICKET_REASIGNADO: AZUL,
+    T.TICKET_ASIGNADO: GRIS,
+    T.TICKET_REASIGNADO: GRIS,
     T.TRABAJO_INICIADO: GRIS,
     T.CONTRA_REPORTE: AMBAR,
     T.RESPUESTA_CONTRA_REPORTE: AMBAR,
@@ -48,7 +48,7 @@ ESTILOS = {
     T.CIERRE_RECHAZADO: ROJO,
     T.TICKET_CERRADO: VERDE,
     T.TICKET_ANULADO: GRIS,
-    T.TAREA_APOYO: AZUL,
+    T.TAREA_APOYO: GRIS,
     T.SLA_POR_VENCER: AMBAR,
     T.SLA_VENCIDO: ROJO,
     T.NODO_PENDIENTE: GRIS,

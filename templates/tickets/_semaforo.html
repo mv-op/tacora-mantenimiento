@@ -5,7 +5,7 @@
 {% if s %}
   {% if compacto %}
     <span class="inline-flex items-center gap-1 text-xs font-semibold
-                 {% if s.color == 'rojo' %}text-red-600 font-bold{% elif s.color == 'amarillo' %}text-amber-700{% else %}text-slate-500{% endif %}"
+                 {% if s.color == 'rojo' %}text-red-600 font-bold{% elif s.color == 'amarillo' %}text-amber-800{% else %}text-slate-500{% endif %}"
           data-cronometro data-inicio="{{ s.inicio|epoch_ms }}" data-limite="{{ s.limite|epoch_ms }}"
           {% if s.congelado %}data-congelado="{{ s.medido_en|epoch_ms }}"{% endif %}
           title="{{ s.etiqueta }}: hasta las {{ s.limite|date:'H:i' }}">
@@ -13,7 +13,7 @@
     </span>
   {% else %}
     <div class="rounded-xl bg-slate-50 px-4 py-3 ring-1 ring-slate-200
-                {% if s.color == 'rojo' %}text-red-600 font-bold{% elif s.color == 'amarillo' %}text-amber-700{% else %}text-slate-500{% endif %}"
+                {% if s.color == 'rojo' %}text-red-600 font-bold{% elif s.color == 'amarillo' %}text-amber-800{% else %}text-slate-500{% endif %}"
          data-cronometro data-inicio="{{ s.inicio|epoch_ms }}" data-limite="{{ s.limite|epoch_ms }}"
          {% if s.congelado %}data-congelado="{{ s.medido_en|epoch_ms }}"{% endif %}>
       <div class="text-xs font-semibold uppercase tracking-wide text-slate-500">{{ s.etiqueta }}</div>

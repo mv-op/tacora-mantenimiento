@@ -1,14 +1,12 @@
 {% load iconos %}
-{# Tarjeta de ticket para listas y columnas. Diseño limpio: fondo blanco, texto gris y un solo acento de color      #}
-{# (el borde izquierdo: rojo = crítica, ámbar = urgente, gris = importante). El plazo solo se colorea si apremia.    #}
+{# Tarjeta de ticket para listas y columnas, igual en los tres perfiles. Arriba la cabecera del color de la       #}
+{# criticidad (tickets/_cabecera.html: criticidad, número, turno, fecha y hora); abajo el contenido en blanco.     #}
+{# El plazo solo se colorea si apremia.                                                                          #}
 {# Recibe: ticket (con .sla), destino (nombre de URL). Opcionales: mostrar_estado, mostrar_tecnico, sin_plazo.      #}
 <a href="{% url destino ticket.pk %}"
-   class="block rounded-xl border-l-4 bg-white p-3 shadow-sm ring-1 ring-slate-200 transition hover:ring-2 hover:ring-blue-400 active:bg-slate-50
-          {% if ticket.criticidad == 'critica' %}border-red-500{% elif ticket.criticidad == 'urgente' %}border-amber-400{% else %}border-slate-300{% endif %}">
-  <div class="flex items-center justify-between gap-2 text-xs">
-    <span class="font-semibold {% if ticket.criticidad == 'critica' %}text-red-600{% elif ticket.criticidad == 'urgente' %}text-amber-700{% else %}text-slate-500{% endif %}">{{ ticket.get_criticidad_display }}</span>
-    <span class="text-slate-400">#{{ ticket.pk }} · {{ ticket.reportado_en|date:"j M, H:i" }}{% if ticket.turno %} · T{{ ticket.turno }} G{{ ticket.grupo }}{% endif %}</span>
-  </div>
+   class="block overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-slate-200 transition hover:ring-2 hover:ring-blue-600 active:bg-slate-50">
+  {% include "tickets/_cabecera.html" with chica=True con_turno=True %}
+  <div class="p-3">
 
   <div class="mt-1 truncate font-semibold text-slate-900">{{ ticket.nodo.nombre }}</div>
   {% if ticket.nodo.ruta_padre %}<div class="truncate text-xs text-slate-500">{{ ticket.nodo.ruta_padre }}</div>{% endif %}
@@ -19,11 +17,12 @@
   <p class="mt-1 line-clamp-2 text-sm text-slate-600">{{ ticket.descripcion }}</p>
 
   <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600">
-    {% if mostrar_estado %}{% include "operador/_estado.html" %}{% endif %}
+    {% if mostrar_estado %}{% include "operador/_estado.html" with chica=True %}{% endif %}
     {% if not sin_plazo %}{% include "tickets/_semaforo.html" with s=ticket.sla compacto=True %}{% endif %}
     {% if mostrar_tecnico and ticket.tecnico %}<span>{% icono "usuario" %} {{ ticket.tecnico }}</span>{% endif %}
     {% if ticket.tareas_total and ticket.estado != "con_tareas" %}
       <span>{% icono "herramienta" %} Apoyo {{ ticket.tareas_terminadas }}/{{ ticket.tareas_total }}</span>
     {% endif %}
+  </div>
   </div>
 </a>

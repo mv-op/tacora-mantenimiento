@@ -109,7 +109,7 @@
       caja.replaceChildren();
       if (!pendientes.length) return;
       const marco = document.createElement("div");
-      marco.className = "rounded-2xl bg-amber-100 p-4 text-amber-900";
+      marco.className = "aviso aviso-atencion";
       const titulo = document.createElement("div");
       titulo.className = "font-bold";
       titulo.textContent = "Esperando conexión (" + pendientes.length + "): se enviarán solos cuando vuelva la señal.";
@@ -131,17 +131,17 @@
       caja.replaceChildren();
       if (!borrador || !borrador.nodo) return;
       const marco = document.createElement("div");
-      marco.className = "mb-4 rounded-2xl bg-amber-100 p-4 text-amber-900";
+      marco.className = "aviso aviso-atencion mb-4";
       const texto = document.createElement("div");
       texto.className = "font-semibold";
       texto.textContent = "Tiene un reporte sin terminar en " + borrador.ruta + ".";
       const continuar = document.createElement("a");
       continuar.href = "/reportar/" + borrador.nodo + "/describir/";
-      continuar.className = "mt-3 inline-block rounded-xl bg-amber-600 px-5 py-3 font-semibold text-white";
+      continuar.className = "boton boton-principal mt-3 px-5 py-3 text-base";
       continuar.textContent = "Continuar";
       const descartar = document.createElement("button");
       descartar.type = "button";
-      descartar.className = "mt-3 ml-2 rounded-xl bg-white px-5 py-3 font-semibold";
+      descartar.className = "boton boton-secundario mt-3 ml-2 px-5 py-3 text-base";
       descartar.textContent = "Descartar";
       descartar.addEventListener("click", function () { guardar(CLAVE_BORRADOR, null); caja.replaceChildren(); });
       marco.append(texto, continuar, descartar);
@@ -178,7 +178,7 @@
     function actualizarContador() {
       const largo = texto.value.trim().length;
       contador.textContent = largo;
-      contador.className = largo >= minimo ? "font-semibold text-green-700" : "";
+      contador.className = largo >= minimo ? "font-semibold text-green-800" : "";
     }
     function elegido(campo) {
       const opcion = formulario.querySelector("[name=" + campo + "]:checked");
@@ -251,7 +251,7 @@
         }
         // Sin red no se puede abrir otra página: se avisa aquí mismo.
         const aviso = document.createElement("div");
-        aviso.className = "rounded-2xl bg-amber-100 p-5 text-center text-amber-900";
+        aviso.className = "aviso aviso-atencion text-center";
         aviso.innerHTML = '<div class="text-xl font-bold">Sin conexión</div>' +
           '<div class="mt-2">Su reporte quedó guardado en este equipo y se enviará solo cuando vuelva la señal. ' +
           "No lo vuelva a escribir.</div>";

@@ -87,7 +87,7 @@ def bandeja(request):
     # Columnas de acción, en el orden en que conviene atenderlas. "punto": el único acento de color de la columna.
     columnas = [
         {"clave": "por-asignar", "titulo": "Por asignar", "ayuda": "Elija un técnico o divida en tareas.",
-         "punto": "bg-blue-600",
+         "punto": "bg-slate-400",
          "tickets": [t for t in visibles if t.estado == Estado.REPORTADO]},
         {"clave": "contra-reportes", "titulo": "Contra-reportes", "ayuda": "El técnico espera su respuesta.",
          "punto": "bg-amber-500",

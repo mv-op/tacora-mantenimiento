@@ -21,7 +21,7 @@ probar en navegador y cargar los datos del piloto (sección 5).
 | 8. Dashboards | Pendiente | — |
 | 9. Agente de monitoreo | Pendiente | — |
 
-- 194 pruebas automáticas, todas pasan: `.venv\Scripts\python manage.py test apps`
+- 196 pruebas automáticas, todas pasan: `.venv\Scripts\python manage.py test apps`
 - Repositorio en GitHub: https://github.com/mv-op/tacora-mantenimiento (rama `main`). **Hoy está público** (ver pendientes).
 
 ---
@@ -75,6 +75,24 @@ Ya están reflejadas en `docs/PLAN.md` y `CLAUDE.md` cuando aplica.
    niveles del mosaico usan el mismo azul.
 7. **Sin emojis:** íconos SVG de línea, de un solo tono, que toman el color del texto (`{% icono "nombre" %}`,
    `apps/core/templatetags/iconos.py`).
+8. **Paleta unificada en los tres perfiles (1 dic, tarde).** Dos colores base: gris pizarra (estructura) y azul
+   (solo lo que se toca o está elegido). Rojo, ámbar y verde solo como semáforo, siempre con palabra o ícono. Los
+   botones del técnico y del coordinador dejaron de ser verdes o ámbar: un botón principal azul por pantalla,
+   secundario blanco y "Rechazar" con borde rojo. Estado y criticidad usan la misma pastilla (punto + palabra) en
+   todas partes. Piezas comunes en `static/src/app.css` (`boton`, `pastilla`, `aviso`) y una prueba
+   (`apps/core/tests_paleta.py`) que falla si aparece otro color u otro tono. Detalle en `CLAUDE.md`, "Diseño".
+9. **Confirmar antes de asignar.** Al tocar un técnico (asignar o reasignar) o al crear una tarea, sale una ventana
+   "¿Asignar el reporte #N a …?" con "Sí, asignar a …" y "Cancelar". Sirve para cualquier formulario con
+   `data-confirmar` (`static/js/formularios.js`, ventana `#confirmar` en `base.html`).
+10. **Pedidos del 1 dic (tarde, revisando la demo).** Criticidad Importante en verde (antes gris, no se veía); Resuelto
+    y Cerrado con ✓. Cápsulas de la bitácora con cabecera del color de la criticidad: criticidad, número, fecha y hora
+    grandes. Letra Roboto incluida en la app. Ficha del coordinador: descripción y criticidad siempre abierta con
+    sombreado azul (arriba si el reporte espera asignación, después de las acciones en los demás estados); anular
+    siempre abierto, al final, con sombreado rojo y confirmación.
+    La misma cabecera de color (`tickets/_cabecera.html`) va en las tarjetas de la bandeja, mis órdenes y mis
+    reportes, y en la ficha del reporte: criticidad, número, turno y grupo, fecha y hora.
+    Además, el CSS y el JavaScript se enlazan con `?v=<fecha del archivo>` (`{% estatico %}`, `apps/core/templatetags/
+    estaticos.py`): tras cada actualización el navegador descarga la versión nueva en vez de usar una copia vieja.
 
 ---
 

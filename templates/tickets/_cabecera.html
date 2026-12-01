@@ -1,0 +1,17 @@
+{# Cabecera del color de la criticidad, igual en tarjetas y bitácora: criticidad y número a la izquierda; turno,  #}
+{# fecha y hora a la derecha. Rojo y verde (tono 800) con letra blanca; ámbar con letra oscura, para leer bien.   #}
+{# Recibe ticket. Opcionales: chica (tarjetas: un poco más pequeña), con_turno (muestra turno y grupo).         #}
+<header class="flex flex-wrap items-center gap-x-3 gap-y-0.5 {% if chica %}px-3 py-1.5{% else %}px-4 py-2{% endif %}
+               {% if ticket.criticidad == 'critica' %}bg-red-600 text-white{% elif ticket.criticidad == 'urgente' %}bg-amber-500 text-slate-900{% else %}bg-green-800 text-white{% endif %}">
+  <span class="flex items-baseline gap-2">
+    <span class="{% if chica %}text-sm{% else %}text-base{% endif %} font-bold uppercase tracking-wide">{{ ticket.get_criticidad_display }}</span>
+    <span class="{% if chica %}text-xl{% else %}text-2xl{% endif %} font-extrabold tabular-nums">#{{ ticket.pk }}</span>
+  </span>
+  <span class="ml-auto flex items-baseline gap-2 tabular-nums">
+    {% if con_turno and ticket.turno %}<span class="text-sm font-bold">Turno {{ ticket.turno }} · Grupo {{ ticket.grupo }}</span>{% endif %}
+    <time class="flex items-baseline gap-1.5" datetime="{{ ticket.reportado_en|date:'c' }}">
+      <span class="text-sm font-semibold">{{ ticket.reportado_en|date:"j M" }}</span>
+      <span class="{% if chica %}text-xl{% else %}text-2xl{% endif %} font-extrabold">{{ ticket.reportado_en|date:"H:i" }}</span>
+    </time>
+  </span>
+</header>

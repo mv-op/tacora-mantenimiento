@@ -76,11 +76,11 @@
   // Tarjeta de aviso con el color de su tipo. Las de prioridad alta llevan «Visto» y no se van solas.
   function tarjeta(aviso) {
     const marco = document.createElement("div");
-    marco.className = "rounded-xl border-l-8 p-3 shadow-lg " + aviso.tarjeta + (aviso.alta ? " ring-2 ring-red-600" : "");
+    marco.className = "rounded-xl border-l-4 p-3 shadow-lg ring-1 " + aviso.tarjeta + (aviso.alta ? " ring-red-600" : " ring-slate-200");
     const cabecera = document.createElement("div");
     cabecera.className = "flex items-center gap-2 text-sm";
     const etiqueta = document.createElement("span");
-    etiqueta.className = "rounded-full px-2 py-0.5 font-semibold " + aviso.etiqueta;
+    etiqueta.className = aviso.etiqueta;
     etiqueta.textContent = aviso.tipo;
     const hora = document.createElement("span");
     hora.className = "ml-auto text-slate-500";
@@ -94,8 +94,7 @@
 
     const boton = document.createElement("button");
     boton.type = "button";
-    boton.className = "mt-2 rounded-lg px-4 py-2 text-sm font-semibold " +
-      (aviso.alta ? "bg-red-600 text-white" : "bg-white/70 text-slate-700");
+    boton.className = "boton mt-2 px-4 py-2 text-sm " + (aviso.alta ? "boton-principal" : "boton-secundario");
     boton.textContent = aviso.alta ? "Visto" : "Cerrar";
     boton.addEventListener("click", function () {
       marco.remove();

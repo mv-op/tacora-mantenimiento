@@ -45,6 +45,17 @@ class PantallasTests(TestCase):
     def estado(self):
         return Ticket.objects.get(pk=self.pk).estado
 
+    def test_asignar_pide_confirmacion(self):
+        # Tocar un técnico no asigna de una vez: la pantalla pregunta a quién (formularios.js, data-confirmar).
+        self.como(self.coord)
+        r = self.client.get(f"/bandeja/{self.pk}/")
+        self.assertContains(r, f'data-confirmar="¿Asignar el reporte #{self.pk} a Tecnico?"')
+        self.assertContains(r, 'data-confirmar-si="Sí, asignar a Tecnico"')
+        self.assertContains(r, 'id="confirmar"')
+        r = self.client.get(f"/bandeja/{self.pk}/tareas/nueva/")
+        self.assertContains(r, 'data-confirmar="¿Crear la tarea de {especialidad} y asignarla a {tecnico}?"')
+        self.assertContains(r, 'data-nombre="Tecnico"')
+
     def test_recorrido_completo_con_rechazo(self):
         # Coordinador: ve su reporte (no el de otra máquina) y asigna.
         self.como(self.coord)

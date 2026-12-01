@@ -5,6 +5,67 @@
 @source "../../apps";
 @source "../js";
 
+/* Letra de toda la app: Roboto (libre, de Google), incluida en la app para que se vea igual en PC y celular y
+   funcione sin internet. Un solo archivo "variable" con los pesos 400 a 800, subconjunto latino (acentos, ñ, ¿ ¡). */
+@font-face {
+  font-family: "Roboto";
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url("../fonts/roboto-latin.woff2") format("woff2");
+}
+@theme {
+  --font-sans: "Roboto", ui-sans-serif, system-ui, sans-serif;
+}
+
+/* ------------------------------------------------------------------------------------------------------------
+   Paleta (ver CLAUDE.md, "Diseño"). Dos colores base y un semáforo:
+   - Gris pizarra (slate): estructura, textos, fondos y todo lo normal.
+   - Azul: solo lo que se toca o está elegido (botones, enlaces, menú activo, opción elegida). Nunca un estado.
+   - Rojo, ámbar y verde (semáforo): crítico o vencido / atención / terminado. Siempre con palabra o ícono.
+   Cada color usa tres tonos: 50 (fondo suave), 600 (punto, borde, botón; ámbar 500) y 800 (texto).
+   La prueba apps/core/tests/test_paleta.py falla si aparece otro color u otro tono.
+   ------------------------------------------------------------------------------------------------------------ */
+
+@layer components {
+  /* Botones. Forma común + un color. El tamaño (py-, text-) se puede ajustar con utilidades. */
+  .boton {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-6 py-4 text-center text-lg font-bold;
+  }
+  .boton-principal {
+    @apply bg-blue-600 text-white hover:bg-blue-800 active:bg-blue-800;
+  }
+  .boton-secundario {
+    @apply bg-white text-slate-800 ring-1 ring-slate-300 hover:bg-slate-50 hover:ring-slate-400 active:bg-slate-100;
+  }
+  .boton-peligro {
+    @apply bg-white text-red-600 ring-2 ring-red-600 hover:bg-red-50 active:bg-red-50;
+  }
+
+  /* Pastillas de estado y criticidad: punto de color + palabra. */
+  .pastilla {
+    @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-sm font-semibold whitespace-nowrap;
+  }
+  .pastilla::before {
+    content: "";
+    @apply h-2 w-2 shrink-0 rounded-full;
+    background-color: var(--punto);
+  }
+  .pastilla.sin-punto::before { display: none; }
+  .pastilla-chica { @apply px-2 text-xs; }  /* dentro de tarjetas */
+  .pastilla-gris { @apply bg-slate-100 text-slate-700; --punto: var(--color-slate-400); }
+  .pastilla-roja { @apply bg-red-50 text-red-800; --punto: var(--color-red-600); }
+  .pastilla-ambar { @apply bg-amber-50 text-amber-800; --punto: var(--color-amber-500); }
+  .pastilla-verde { @apply bg-green-50 text-green-800; --punto: var(--color-green-600); }
+
+  /* Avisos en la página (mensajes, errores, sin conexión). Fondo suave + borde fino a la izquierda. */
+  .aviso { @apply rounded-xl border-l-4 p-4; }
+  .aviso-info { @apply border-slate-400 bg-white text-slate-800; }
+  .aviso-error { @apply border-red-600 bg-red-50 text-red-800; }
+  .aviso-atencion { @apply border-amber-500 bg-amber-50 text-amber-800; }
+  .aviso-bien { @apply border-green-600 bg-green-50 text-green-800; }
+}
+
 /* Al cambiar de nivel en el mosaico, la pantalla aparece con un movimiento corto para que se note. */
 @keyframes aparecer {
   from { opacity: 0; transform: translateY(10px); }

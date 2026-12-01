@@ -8,10 +8,10 @@
 
     <div class="mt-6 grid gap-3 sm:grid-cols-2">
       {% if user.is_staff %}
-        <a href="{% url 'admin:index' %}" class="rounded-xl bg-blue-600 px-6 py-4 text-center text-lg font-semibold text-white">Ir al admin</a>
+        <a href="{% url 'admin:index' %}" class="boton boton-principal">Ir al admin</a>
       {% endif %}
-      <a href="{% url 'cambiar_clave' %}" class="rounded-xl bg-slate-200 px-6 py-4 text-center text-lg font-semibold">Cambiar contraseña</a>
-      <a href="{% url 'terminos' %}" class="rounded-xl bg-slate-200 px-6 py-4 text-center text-lg font-semibold">Ver términos</a>
+      <a href="{% url 'cambiar_clave' %}" class="boton boton-secundario">Cambiar contraseña</a>
+      <a href="{% url 'terminos' %}" class="boton boton-secundario">Ver términos</a>
     </div>
   </div>
 {% endblock %}

@@ -9,7 +9,7 @@
     {% endif %}
 
     {% if errores %}
-      <div class="mt-4 rounded-xl bg-red-100 p-4 text-red-800">
+      <div class="aviso aviso-error mt-4">
         <ul class="list-disc pl-5">{% for e in errores %}<li>{{ e }}</li>{% endfor %}</ul>
       </div>
     {% endif %}
@@ -34,7 +34,7 @@
                class="mt-1 w-full rounded-xl border border-slate-300 px-4 py-4 text-lg">
       </label>
       <p class="text-sm text-slate-500">Mínimo 8 caracteres, no solo números y distinta de la contraseña inicial.</p>
-      <button type="submit" class="w-full rounded-xl bg-blue-600 px-6 py-4 text-lg font-semibold text-white">Guardar contraseña</button>
+      <button type="submit" class="boton boton-principal w-full">Guardar contraseña</button>
     </form>
   </div>
 {% endblock %}

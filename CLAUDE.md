@@ -42,8 +42,27 @@ El plan completo está en `docs/PLAN.md`. Léelo antes de empezar cualquier tare
 ## Diseño
 
 - Prioridad: que sea fácil de usar y no sature la vista. Ante dos opciones, la más simple para quien la usa.
-- Paleta de 4 colores con un solo significado, más grises para la estructura: azul = acción principal, información y selección; rojo = crítico, vencido o error; ámbar = atención (urgente, por vencer, pausa); verde = bien o terminado. No usar otros colores.
-- El color va como acento pequeño (borde fino, punto, color del texto), no en bloques grandes. Lo normal o "a tiempo" va en gris.
+- **Dos colores base y un semáforo**, igual en los tres perfiles:
+  - Gris pizarra (`slate`): estructura, textos, fondos y todo lo normal o "a tiempo".
+  - Azul: **solo lo que se toca o está elegido** (botones, enlaces, menú activo, opción elegida). Nunca un estado.
+  - Semáforo: rojo = crítico, vencido o error; ámbar = atención (urgente, por vencer, en pausa); verde = bien.
+    **Siempre acompañado de palabra o ícono** (hay personas que no distinguen rojo de verde).
+  - Criticidad: Crítica = rojo, Urgente = ámbar, **Importante = verde** (punto verde). Los estados Resuelto y Cerrado
+    también son verdes pero llevan ✓ en vez de punto, para no confundirlos con la criticidad.
+  - Tres tonos por color: 50 (fondo suave), 600 (punto, borde, botón; ámbar 500) y 800 (texto). No usar otros colores
+    ni otros tonos: `apps/core/tests_paleta.py` falla si aparecen.
+- Piezas comunes en `static/src/app.css`; usarlas en vez de repetir clases:
+  - Botones: `boton` + `boton-principal` (azul, uno por pantalla), `boton-secundario` (blanco con borde gris) o
+    `boton-peligro` (rechazar o anular: borde rojo). Los botones nunca van en verde ni ámbar.
+  - Estado y criticidad: `pastilla` + `pastilla-gris|roja|ambar|verde` (punto + palabra); `pastilla-chica` dentro de
+    tarjetas. Se incluyen con `operador/_criticidad.html` y `operador/_estado.html`.
+  - Avisos: `aviso` + `aviso-info|error|atencion|bien`.
+- El color va como acento pequeño (borde fino, punto, color del texto), no en bloques grandes. Excepción pedida por
+  el cliente: la **cabecera de cada reporte** va llena del color de la criticidad (ámbar con letra oscura, verde en
+  tono 800, rojo con letra blanca) con la criticidad, el número, el turno, la fecha y la hora bien grandes. Es una sola
+  pieza, `tickets/_cabecera.html`, usada en las tarjetas (bandeja, mis órdenes, mis reportes), la ficha y la bitácora.
+- Letra: Roboto, incluida en `static/fonts/roboto-latin.woff2` (no se carga de internet).
+- En la ficha del coordinador, la descripción (sombreado azul) y anular (sombreado rojo) van siempre abiertas.
 - Sin emojis. Íconos solo con `{% icono "nombre" %}` (`apps/core/templatetags/iconos.py`): SVG de línea, de un solo tono, del color del texto.
 - Después de cambiar plantillas, compilar Tailwind: `bin\tailwindcss.exe -i static/src/app.css -o static/css/app.css --minify`.
 

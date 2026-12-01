@@ -3,14 +3,13 @@
 {# Ficha del ticket por bloques: activo, qué pasó, datos y plazo. Recibe ticket; opcionales: s (semáforo), pausa, #}
 {# enlazar_padre (en una tarea, enlaza al reporte madre; solo para el coordinador).                          #}
 <article class="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200">
+  {% include "tickets/_cabecera.html" %}
   <div class="p-5">
     <div class="flex flex-wrap items-center gap-2">
-      {% include "operador/_criticidad.html" %}
       {% include "operador/_estado.html" %}
       {% if ticket.padre_id %}
-        <span class="rounded-full bg-blue-600 px-3 py-1 text-sm font-semibold text-white">{% icono "herramienta" %} Tarea · {{ ticket.get_especialidad_display }}</span>
+        <span class="pastilla pastilla-gris sin-punto">{% icono "herramienta" %} Tarea · {{ ticket.get_especialidad_display }}</span>
       {% endif %}
-      <span class="ml-auto text-sm font-semibold text-slate-500">{% if ticket.padre_id %}Tarea{% else %}Ticket{% endif %} #{{ ticket.pk }}</span>
     </div>
 
     <h1 class="mt-3 text-2xl font-bold leading-tight">{{ ticket.nodo.nombre }}</h1>
@@ -25,7 +24,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">Reporte original #{{ ticket.padre_id }}</h2>
           {% if enlazar_padre %}
-            <a href="{% url 'bandeja_ticket' ticket.padre_id %}" class="text-sm font-semibold text-blue-700 underline">Ver reporte madre ›</a>
+            <a href="{% url 'bandeja_ticket' ticket.padre_id %}" class="text-sm font-semibold text-blue-800 underline">Ver reporte madre ›</a>
           {% endif %}
         </div>
         <p class="mt-1 text-xs text-slate-500">Reportó {{ ticket.padre.reportado_por }} · {{ ticket.padre.reportado_en|date:"j M, H:i" }}</p>
@@ -74,8 +73,8 @@
       {% endif %}
       {% if pausa and pausa.total_seconds %}
         <div class="rounded-xl bg-amber-50 p-3">
-          <dt class="text-xs text-amber-700">Tiempo en pausa</dt>
-          <dd class="font-semibold text-amber-900">{{ pausa|duracion }}</dd>
+          <dt class="text-xs text-amber-800">Tiempo en pausa</dt>
+          <dd class="font-semibold text-amber-800">{{ pausa|duracion }}</dd>
         </div>
       {% endif %}
     </dl>
