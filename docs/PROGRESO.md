@@ -21,7 +21,7 @@ probar en navegador y cargar los datos del piloto (sección 5).
 | 8. Dashboards | Pendiente | — |
 | 9. Agente de monitoreo | Pendiente | — |
 
-- 196 pruebas automáticas, todas pasan: `.venv\Scripts\python manage.py test apps`
+- 208 pruebas automáticas, todas pasan: `.venv\Scripts\python manage.py test apps`
 - Repositorio en GitHub: https://github.com/mv-op/tacora-mantenimiento (rama `main`). **Hoy está público** (ver pendientes).
 
 ---
@@ -98,6 +98,10 @@ Ya están reflejadas en `docs/PLAN.md` y `CLAUDE.md` cuando aplica.
     `OperadorMaquina`, migración `activos 0002`). El operador con una máquina entra directo a ella al reportar y no
     puede crear máquinas; con varias, solo ve las suyas. La bitácora de operadores y coordinadores muestra solo sus
     máquinas (sin botones si es una sola). Sin máquinas asignadas, todo sigue como antes (toda la planta).
+    **Todo reporte llega al flujo:** el de un coordinador o técnico sigue el mismo camino que el de un operador
+    (aviso y bandeja de los coordinadores de la máquina). Coordinador y administrador abren «Mis reportes (N)»
+    desde Cuenta. El administrador ve en Cuenta un aviso rojo si hay máquinas sin coordinador (sus reportes no
+    le llegarían a nadie), con enlace a los coordinadores.
     Además, el CSS y el JavaScript se enlazan con `?v=<fecha del archivo>` (`{% estatico %}`, `apps/core/templatetags/
     estaticos.py`): tras cada actualización el navegador descarga la versión nueva en vez de usar una copia vieja.
 

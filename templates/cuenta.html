@@ -1,7 +1,17 @@
 {% extends "base.html" %}
+{% load iconos %}
 {% block titulo %}Cuenta · Mantenimiento{% endblock %}
 
 {% block contenido %}
+  {% if sin_coordinador %}
+    <div class="aviso aviso-error mb-4">
+      <p class="text-lg font-bold">{% icono "alerta" %} {{ sin_coordinador|length }} máquina{{ sin_coordinador|length|pluralize }} sin coordinador</p>
+      <p class="mt-1">Los reportes de {{ sin_coordinador|length|pluralize:"esta máquina,estas máquinas" }} no le llegan a nadie y no aparecen en ninguna bandeja:
+        <strong>{% for m in sin_coordinador %}{{ m.nombre }}{% if not forloop.last %}, {% endif %}{% endfor %}</strong>.</p>
+      <p class="mt-1">Asígnelas en la ficha de cada coordinador (Usuarios → «Máquinas»).</p>
+      <a href="{% url 'admin:usuarios_usuario_changelist' %}?rol__exact=coordinador" class="boton boton-principal mt-3 px-5 py-3 text-base">Ir a los coordinadores</a>
+    </div>
+  {% endif %}
   <div class="rounded-2xl bg-white p-6 shadow">
     <h1 class="text-2xl font-bold">{{ user }}</h1>
     <p class="text-slate-600">{{ user.get_rol_display }} · usuario «{{ user.username }}»</p>
@@ -9,6 +19,9 @@
     <div class="mt-6 grid gap-3 sm:grid-cols-2">
       {% if user.is_staff %}
         <a href="{% url 'admin:index' %}" class="boton boton-principal">Ir al admin</a>
+      {% endif %}
+      {% if mis_reportes is not None %}
+        <a href="{% url 'mis_reportes' %}" class="boton boton-secundario">{% icono "libro" %} Mis reportes ({{ mis_reportes }})</a>
       {% endif %}
       <a href="{% url 'cambiar_clave' %}" class="boton boton-secundario">Cambiar contraseña</a>
       <a href="{% url 'terminos' %}" class="boton boton-secundario">Ver términos</a>

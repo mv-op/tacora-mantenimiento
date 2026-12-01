@@ -28,6 +28,12 @@ def maquinas_asignadas(usuario):
     return set()
 
 
+def maquinas_sin_coordinador():
+    """Máquinas activas sin ningún coordinador: sus reportes no le llegan a nadie ni aparecen en ninguna bandeja."""
+    return list(NodoActivo.objects.filter(nivel=Nivel.MAQUINA, is_active=True, coordinadores__isnull=True)
+                .order_by("nombre"))
+
+
 def hijos_activos(padre):
     """Hijos activos de un nodo, o las máquinas si `padre` es None."""
     return NodoActivo.objects.filter(padre=padre, is_active=True).order_by("nombre")

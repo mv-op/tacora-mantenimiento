@@ -22,6 +22,8 @@ ICONOS = {
     "iniciar": '<path d="M7 4v16l13-8z"/>',
     "pausa": '<rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>',
     "check": '<path d="M20 6 9 17l-5-5"/>',
+    "alerta": ('<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>'
+               '<path d="M12 9v4"/><path d="M12 17h.01"/>'),
     "cerrar": '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
     "lapiz": '<path d="M17 3a2.8 2.8 0 0 1 4 4L7.5 20.5 2 22l1.5-5.5z"/>',
     "casilla": '<rect x="3" y="3" width="18" height="18" rx="3"/>',

@@ -3,7 +3,10 @@ from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse
 from django.shortcuts import redirect, render
 
-from .menu import pantalla_principal
+from apps.activos.servicios import maquinas_sin_coordinador
+from apps.tickets.models import Ticket
+
+from .menu import pantalla_principal, tiene_mis_reportes_en_menu
 
 MENSAJE_PAGINA_VIEJA = (
     "La página estaba desactualizada (por ejemplo, porque alguien ingresó con otro usuario en este mismo "
@@ -19,7 +22,15 @@ def inicio(request):
 
 @login_required
 def cuenta(request):
-    return render(request, "cuenta.html")
+    # Quien no tiene "Mis reportes" en el menú (coordinador, administrador) lo abre desde aquí.
+    mis_reportes = None
+    if not tiene_mis_reportes_en_menu(request.user):
+        mis_reportes = Ticket.objects.filter(reportado_por=request.user, padre__isnull=True).count()
+    return render(request, "cuenta.html", {
+        "mis_reportes": mis_reportes,
+        # Al administrador se le avisa si alguna máquina quedó sin coordinador: sus reportes no le llegarían a nadie.
+        "sin_coordinador": maquinas_sin_coordinador() if request.user.is_staff else [],
+    })
 
 
 def fallo_csrf(request, reason=""):

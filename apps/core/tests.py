@@ -48,5 +48,32 @@ class MenuTests(TestCase):
         self.assertEqual([o.etiqueta for o, _ in r.context["menu"]], ["Reportar falla", "Bitácora", "Mis reportes", "Cuenta"])
         self.assertEqual([o.etiqueta for o, activa in r.context["menu"] if activa], ["Mis reportes"])
 
+    def test_coordinador_y_admin_abren_mis_reportes_desde_cuenta(self):
+        # No lo tienen en el menú: sale en Cuenta con el número, y al verlo queda resaltada "Cuenta".
+        for rol in (Rol.COORDINADOR, Rol.ADMIN):
+            with self.subTest(rol=rol):
+                self.entrar(rol)
+                self.assertContains(self.client.get("/cuenta/"), "Mis reportes (0)")
+                r = self.client.get("/reportes/")
+                self.assertEqual([o.etiqueta for o, activa in r.context["menu"] if activa], ["Cuenta"])
+        self.entrar(Rol.OPERADOR)  # el operador ya lo tiene en el menú: no se repite en Cuenta
+        self.assertNotContains(self.client.get("/cuenta/"), "Mis reportes (")
+
+    def test_admin_ve_aviso_de_maquinas_sin_coordinador(self):
+        # Sus reportes no le llegarían a nadie: el administrador lo ve en Cuenta hasta que las asigne.
+        from apps.activos.models import CoordinadorMaquina, Nivel, NodoActivo
+        sola = NodoActivo.objects.create(nombre="Content 1", nivel=Nivel.MAQUINA)
+        cubierta = NodoActivo.objects.create(nombre="Content 2", nivel=Nivel.MAQUINA)
+        coord = Usuario.objects.create_user("coord", password="x", rol=Rol.COORDINADOR)
+        CoordinadorMaquina.objects.create(coordinador=coord, maquina=cubierta)
+        jefe = Usuario.objects.create_superuser("jefe", password="x")
+        AceptacionTerminos.objects.create(usuario=jefe, version=settings.TERMINOS_VERSION)
+        self.client.force_login(jefe)
+        r = self.client.get("/cuenta/")
+        self.assertContains(r, "1 máquina sin coordinador")
+        self.assertContains(r, "<strong>Content 1</strong>", html=False)
+        CoordinadorMaquina.objects.create(coordinador=coord, maquina=sola)
+        self.assertNotContains(self.client.get("/cuenta/"), "sin coordinador")
+
     def test_sin_sesion_no_hay_menu(self):
         self.assertNotContains(self.client.get("/ingresar/"), 'id="menu"')
