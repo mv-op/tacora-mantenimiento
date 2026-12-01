@@ -4,17 +4,19 @@
 {% block ancho %}max-w-4xl{% endblock %}
 
 {% block paso %}
-  <h1 class="text-2xl font-bold">{% icono "libro" %} Bitácora de la planta</h1>
+  <h1 class="text-2xl font-bold">{% icono "libro" %} Bitácora{% if alcance == "Toda la planta" %} de la planta{% else %} · {{ alcance }}{% endif %}</h1>
   <p class="text-slate-600">Todo lo reportado, del más reciente al más antiguo. Léala al empezar su turno.</p>
 
   {# Filtros: botones grandes. La máquina va primero y bien visible. #}
   <section class="mt-4 space-y-4 rounded-2xl bg-white p-4 shadow">
+    {# Con una sola máquina visible no hay nada que elegir. #}
+    {% if maquinas|length > 1 %}
     <div>
       <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500">¿De qué máquina?</h2>
       <div class="mt-2 flex flex-wrap gap-2">
         <a href="{{ url_todas }}" {% if not maquina_elegida %}aria-current="true"{% endif %}
            class="rounded-xl px-4 py-3 text-base font-bold {% if not maquina_elegida %}bg-blue-600 text-white{% else %}bg-slate-100 text-slate-800 ring-1 ring-slate-300{% endif %}">
-          {% icono "planta" %} Toda la planta <span class="ml-1 rounded-full bg-white/20 px-2 text-sm">{{ total_planta }}</span>
+          {% icono "planta" %} {{ alcance }} <span class="ml-1 rounded-full bg-white/20 px-2 text-sm">{{ total_planta }}</span>
         </a>
         {% for maquina in maquinas %}
           <a href="{{ maquina.url }}" {% if maquina_elegida and maquina_elegida.pk == maquina.pk %}aria-current="true"{% endif %}
@@ -26,6 +28,7 @@
         {% endfor %}
       </div>
     </div>
+    {% endif %}
 
     <div class="grid gap-4 sm:grid-cols-2">
       <div>
@@ -56,7 +59,7 @@
 
   {# Resumen de lo que se está viendo. #}
   <p class="mt-4 text-sm font-semibold text-slate-600">
-    {{ total }} reporte{{ total|pluralize }} · {% if maquina_elegida %}{{ maquina_elegida.nombre }}{% else %}Toda la planta{% endif %}
+    {{ total }} reporte{{ total|pluralize }} · {% if maquina_elegida %}{{ maquina_elegida.nombre }}{% else %}{{ alcance }}{% endif %}
     · {{ periodo_etiqueta|lower }}{% if filtros.turno %} · Turno {{ filtros.turno }}{% endif %}{% if filtros.pendientes %} · solo pendientes{% endif %}
   </p>
 

@@ -16,9 +16,9 @@
         Reportar falla aquí
       </a>
     </div>
-  {% else %}
-    <div data-banner-borrador></div>
   {% endif %}
+  {# Aviso de reporte sin terminar: en la lista de máquinas o, si el operador tiene una sola, en su máquina. #}
+  {% if not nodo or maquina_fija and nodo.nivel == 1 %}<div data-banner-borrador class="not-empty:mt-4"></div>{% endif %}
 
   {% if nivel_hijos %}
     <div class="mt-6 rounded-2xl p-4 shadow {{ nivel_hijos|estilo_nivel:'banda' }}">
@@ -37,10 +37,12 @@
           <span class="text-lg font-semibold">{{ hijo.nombre }}</span>
         </a>
       {% endfor %}
-      <a href="{% url 'crear_nodo' %}{% if nodo %}?padre={{ nodo.pk }}{% endif %}"
-         class="flex min-h-20 items-center justify-center rounded-2xl border-2 border-dashed border-slate-400 p-4 text-center text-lg font-semibold text-slate-600">
-        + Crear {{ nivel_hijos.label|lower }}
-      </a>
+      {% if puede_crear %}
+        <a href="{% url 'crear_nodo' %}{% if nodo %}?padre={{ nodo.pk }}{% endif %}"
+           class="flex min-h-20 items-center justify-center rounded-2xl border-2 border-dashed border-slate-400 p-4 text-center text-lg font-semibold text-slate-600">
+          + Crear {{ nivel_hijos.label|lower }}
+        </a>
+      {% endif %}
     </div>
   {% endif %}
 {% endblock %}

@@ -8,10 +8,24 @@ from rapidfuzz import fuzz, process
 
 from apps.notificaciones.servicios import notificar_nodo_pendiente
 
-from .models import CoordinadorMaquina, EstadoCuraduria, Nivel, NodoActivo, Origen
+from apps.usuarios.models import Rol
+
+from .models import CoordinadorMaquina, EstadoCuraduria, Nivel, NodoActivo, OperadorMaquina, Origen
 from .normalizar import normalizar
 
 SIMILITUD_MINIMA = 60  # % de rapidfuzz para sugerir un nodo existente
+
+
+def maquinas_asignadas(usuario):
+    """Ids de las máquinas asignadas al usuario: las que opera (operador) o coordina (coordinador).
+
+    Vacío = sin restricción: el usuario ve toda la planta (técnicos, administradores y quien aún no tiene máquinas).
+    """
+    if usuario.rol == Rol.OPERADOR:
+        return set(OperadorMaquina.objects.filter(operador=usuario).values_list("maquina_id", flat=True))
+    if usuario.rol == Rol.COORDINADOR:
+        return set(CoordinadorMaquina.objects.filter(coordinador=usuario).values_list("maquina_id", flat=True))
+    return set()
 
 
 def hijos_activos(padre):
@@ -91,7 +105,7 @@ def crear_nodo_operador(padre, nombre, usuario):
 def fusionar(correcto, duplicado, resumen=None):
     """Pasa todo lo del duplicado al nodo correcto y desactiva el duplicado (con `fusionado_en`).
 
-    Mueve tickets, hijos, coordinadores y hallazgos. Si ambos tienen un hijo con el mismo nombre,
+    Mueve tickets, hijos, coordinadores, operadores y hallazgos. Si ambos tienen un hijo con el mismo nombre,
     esos hijos también se fusionan. Devuelve un resumen con lo que se movió.
     """
     if resumen is None:
@@ -125,6 +139,12 @@ def fusionar(correcto, duplicado, resumen=None):
 
     for asignacion in CoordinadorMaquina.objects.filter(maquina=duplicado):
         if CoordinadorMaquina.objects.filter(maquina=correcto, coordinador=asignacion.coordinador_id).exists():
+            asignacion.delete()
+        else:
+            asignacion.maquina = correcto
+            asignacion.save()
+    for asignacion in OperadorMaquina.objects.filter(maquina=duplicado):
+        if OperadorMaquina.objects.filter(maquina=correcto, operador=asignacion.operador_id).exists():
             asignacion.delete()
         else:
             asignacion.maquina = correcto

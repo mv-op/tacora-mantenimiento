@@ -3,7 +3,7 @@ import uuid
 from django.conf import settings
 from django.test import TestCase
 
-from apps.activos.models import CoordinadorMaquina, Nivel, NodoActivo
+from apps.activos.models import CoordinadorMaquina, Nivel, NodoActivo, OperadorMaquina
 from apps.tickets.models import CierreTecnico, Estado, EventoTicket, ReglaSLA, Ticket
 from apps.tickets.servicios import crear_ticket
 from apps.usuarios.models import AceptacionTerminos, Rol, Usuario
@@ -257,13 +257,31 @@ class AdminMaquinasTests(TestCase):
         self.assertEqual(set(CoordinadorMaquina.objects.filter(coordinador=self.coord).values_list("maquina", flat=True)),
                          {m.pk for m in self.maquinas[2:]})
         r = self.client.get(f"/admin/usuarios/usuario/{self.coord.pk}/change/")
-        self.assertContains(r, "Máquinas que coordina")
+        self.assertContains(r, "Máquinas (operadores y coordinadores)")
 
-    def test_solo_coordinadores_tienen_maquinas(self):
+    def test_solo_operadores_y_coordinadores_tienen_maquinas(self):
         tecnico = usuario("tecnico", Rol.TECNICO)
         r = self.guardar(tecnico, self.maquinas[:1], rol=Rol.TECNICO)
-        self.assertContains(r, "Solo los usuarios con rol coordinador")
+        self.assertContains(r, "Solo los operadores y coordinadores tienen máquinas")
         self.assertFalse(CoordinadorMaquina.objects.filter(coordinador=tecnico).exists())
+        self.assertFalse(OperadorMaquina.objects.filter(operador=tecnico).exists())
+
+    def test_maquinas_del_operador_van_a_su_tabla_y_no_a_la_de_coordinadores(self):
+        # Las de coordinador deciden quién recibe avisos: un operador nunca debe quedar ahí.
+        operador = usuario("opcontent2", Rol.OPERADOR)
+        r = self.guardar(operador, self.maquinas[:1], rol=Rol.OPERADOR)
+        self.assertEqual(r.status_code, 302)
+        self.assertEqual(list(OperadorMaquina.objects.filter(operador=operador).values_list("maquina", flat=True)),
+                         [self.maquinas[0].pk])
+        self.assertFalse(CoordinadorMaquina.objects.filter(coordinador=operador).exists())
+        r = self.client.get(f"/admin/usuarios/usuario/{operador.pk}/change/")
+        self.assertContains(r, f'<option value="{self.maquinas[0].pk}" selected>', html=False)
+
+    def test_cambiar_de_rol_mueve_las_maquinas_a_la_tabla_del_rol_nuevo(self):
+        self.guardar(self.coord, self.maquinas[:2])
+        self.guardar(self.coord, self.maquinas[:2], rol=Rol.OPERADOR)
+        self.assertFalse(CoordinadorMaquina.objects.filter(coordinador=self.coord).exists())
+        self.assertEqual(OperadorMaquina.objects.filter(operador=self.coord).count(), 2)
 
     def test_crear_coordinador_con_maquinas(self):
         self.client.post("/admin/usuarios/usuario/add/", {

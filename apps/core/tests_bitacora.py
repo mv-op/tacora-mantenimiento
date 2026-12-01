@@ -7,7 +7,7 @@ from django.conf import settings
 from django.test import TestCase
 from django.utils import timezone
 
-from apps.activos.models import CoordinadorMaquina, Nivel, NodoActivo
+from apps.activos.models import CoordinadorMaquina, Nivel, NodoActivo, OperadorMaquina
 from apps.tickets.models import Especialidad, Ticket, TipoEvento
 from apps.tickets.servicios import crear_tarea, crear_ticket, transicionar
 from apps.usuarios.models import AceptacionTerminos, Rol, Usuario
@@ -58,11 +58,54 @@ class AccesoTests(Base):
                 r = self.ver(quien)
                 self.assertEqual(r.status_code, 200)
                 self.assertContains(r, 'href="/bitacora/"')
-                self.assertContains(r, "Bitácora de la planta")
+                # Quien tiene máquinas asignadas ve el nombre de su máquina; los demás, la planta.
+                self.assertContains(r, "Bitácora · Laminadora 6" if quien == self.coord else "Bitácora de la planta")
 
     def test_sin_sesion_va_a_ingresar(self):
         r = self.client.get("/bitacora/")
         self.assertEqual(r.status_code, 302)
+
+
+class MaquinasAsignadasTests(Base):
+    """Operadores y coordinadores con máquinas asignadas ven solo esas; los demás, toda la planta."""
+
+    def setUp(self):
+        super().setUp()
+        self.reportar(self.cuchilla, "Falla en la laminadora.")
+        self.reportar(self.extrusora, "Falla en la extrusora.")
+
+    def test_operador_con_una_maquina_ve_solo_la_suya_sin_botones_de_maquina(self):
+        OperadorMaquina.objects.create(operador=self.operador, maquina=self.extrusora)
+        r = self.ver(self.operador)
+        self.assertContains(r, "Falla en la extrusora.")
+        self.assertNotContains(r, "Falla en la laminadora.")
+        self.assertContains(r, "Bitácora · Extrusora 2")
+        self.assertNotContains(r, "¿De qué máquina?")
+        # Ni pidiendo otra máquina por la dirección.
+        r = self.ver(self.operador, f"?maquina={self.laminadora.pk}")
+        self.assertNotContains(r, "Falla en la laminadora.")
+
+    def test_operador_con_varias_maquinas_elige_entre_las_suyas(self):
+        otra = NodoActivo.objects.create(nombre="Cortadora", nivel=Nivel.MAQUINA)
+        OperadorMaquina.objects.create(operador=self.operador, maquina=self.extrusora)
+        OperadorMaquina.objects.create(operador=self.operador, maquina=otra)
+        r = self.ver(self.operador)
+        self.assertContains(r, "¿De qué máquina?")
+        self.assertContains(r, "Sus máquinas")
+        self.assertContains(r, "Cortadora")
+        self.assertNotContains(r, "Laminadora 6")
+
+    def test_coordinador_ve_solo_sus_maquinas(self):
+        r = self.ver(self.coord)
+        self.assertContains(r, "Falla en la laminadora.")
+        self.assertNotContains(r, "Falla en la extrusora.")
+
+    def test_sin_maquinas_y_tecnicos_ven_toda_la_planta(self):
+        for quien in (self.otro_operador, self.tecnico):
+            with self.subTest(rol=quien.rol):
+                r = self.ver(quien)
+                self.assertContains(r, "Falla en la laminadora.")
+                self.assertContains(r, "Falla en la extrusora.")
 
 
 class ContenidoTests(Base):

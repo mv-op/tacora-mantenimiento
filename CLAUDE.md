@@ -38,6 +38,10 @@ El plan completo está en `docs/PLAN.md`. Léelo antes de empezar cualquier tare
 - Los tiempos de SLA y retrasos se calculan desde las fechas; no se guardan contadores.
 - Un reporte puede tener tareas hijas (`Ticket.padre`, un solo nivel), cada una con especialidad y técnico. Se cierra solo cuando terminan su técnico principal (si lo tiene) y todas sus tareas. El texto del operador no se toca: el coordinador agrega el suyo aparte (`diagnostico_coordinador`).
 - Cada reporte nuevo lleva turno (1–3) y grupo (1–3), obligatorios e independientes.
+- Máquinas asignadas (Usuarios → «Máquinas»): coordinadores en `CoordinadorMaquina` (deciden quién recibe avisos)
+  y operadores en `OperadorMaquina` (tabla aparte: no reciben avisos de coordinador). Con máquinas, el operador entra
+  directo a la suya al reportar y la bitácora de operador y coordinador muestra solo esas. Sin máquinas, toda la
+  planta. Técnicos y administradores siempre ven toda la planta. `apps/activos/servicios.maquinas_asignadas()`.
 
 ## Diseño
 

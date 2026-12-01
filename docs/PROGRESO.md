@@ -94,6 +94,10 @@ Ya están reflejadas en `docs/PLAN.md` y `CLAUDE.md` cuando aplica.
     Tarjetas, ficha y bitácora: la **máquina** es el título y debajo va solo la pieza (último nivel), sin la cadena
     del árbol; "qué pasó" con aire y barra a la izquierda. En la ficha, "Qué pasó" va primero y grande, y "Dónde"
     en una línea (`tickets/_donde.html`, ruta completa plegada solo si hay niveles en medio).
+    **Máquinas por operador:** campo «Máquinas» en la ficha del usuario (operadores y coordinadores; tabla nueva
+    `OperadorMaquina`, migración `activos 0002`). El operador con una máquina entra directo a ella al reportar y no
+    puede crear máquinas; con varias, solo ve las suyas. La bitácora de operadores y coordinadores muestra solo sus
+    máquinas (sin botones si es una sola). Sin máquinas asignadas, todo sigue como antes (toda la planta).
     Además, el CSS y el JavaScript se enlazan con `?v=<fecha del archivo>` (`{% estatico %}`, `apps/core/templatetags/
     estaticos.py`): tras cada actualización el navegador descarga la versión nueva en vez de usar una copia vieja.
 
@@ -208,8 +212,9 @@ Se descartó: entrar solo por IP (sin HTTPS, habría que apagar la seguridad) y 
 
 ## 5c. Subir al servidor las mejoras del 30 nov – 1 dic
 
-Tres migraciones nuevas, solo agregan columnas y opciones (no borran datos): `tickets 0005` (tareas y descripción del
-coordinador), `tickets 0006` (turno y grupo) y `notificaciones 0004` (aviso de tarea de apoyo). El respaldo diario
+Cuatro migraciones nuevas, solo agregan columnas, opciones y una tabla (no borran datos): `tickets 0005` (tareas y descripción del
+coordinador), `tickets 0006` (turno y grupo), `notificaciones 0004` (aviso de tarea de apoyo) y
+`activos 0002` (máquinas por operador, tabla nueva). El respaldo diario
 ya existe; igual conviene uno a mano antes.
 
 ```bash

@@ -148,3 +148,37 @@ class CoordinadorMaquina(models.Model):
             raise ValidationError({"maquina": "Solo se pueden asignar máquinas."})
         if self.coordinador_id and self.coordinador.rol != Rol.COORDINADOR:
             raise ValidationError({"coordinador": "El usuario debe tener rol coordinador."})
+
+
+class OperadorMaquina(models.Model):
+    """Máquinas en las que trabaja un operador (p. ej. la cuenta «opcontent2» → Content 2).
+
+    Con máquinas asignadas, el operador entra directo a su máquina al reportar y su bitácora muestra solo esas
+    máquinas. Sin ninguna, ve toda la planta. Va aparte de CoordinadorMaquina a propósito: esa tabla decide quién
+    recibe los avisos de cada reporte, y los operadores no deben recibirlos.
+    """
+
+    operador = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="maquinas_operadas",
+        limit_choices_to={"rol": Rol.OPERADOR}, verbose_name="operador",
+    )
+    maquina = models.ForeignKey(
+        NodoActivo, on_delete=models.PROTECT, related_name="operadores",
+        limit_choices_to={"nivel": Nivel.MAQUINA, "is_active": True}, verbose_name="máquina",
+    )
+
+    class Meta:
+        verbose_name = "operador de máquina"
+        verbose_name_plural = "operadores de máquinas"
+        constraints = [
+            models.UniqueConstraint(fields=["operador", "maquina"], name="operador_maquina_unico"),
+        ]
+
+    def __str__(self):
+        return f"{self.operador} → {self.maquina.nombre}"
+
+    def clean(self):
+        if self.maquina_id and self.maquina.nivel != Nivel.MAQUINA:
+            raise ValidationError({"maquina": "Solo se pueden asignar máquinas."})
+        if self.operador_id and self.operador.rol != Rol.OPERADOR:
+            raise ValidationError({"operador": "El usuario debe tener rol operador."})

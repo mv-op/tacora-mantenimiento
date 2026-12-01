@@ -5,7 +5,7 @@ from django.conf import settings
 from django.db import connection
 from django.test import TestCase, TransactionTestCase
 
-from apps.activos.models import EstadoCuraduria, Nivel, NodoActivo, Origen
+from apps.activos.models import EstadoCuraduria, Nivel, NodoActivo, OperadorMaquina, Origen
 from apps.tickets.models import Estado, EventoTicket, Ticket, TipoEvento
 from apps.tickets.servicios import crear_ticket
 from apps.usuarios.models import AceptacionTerminos, Rol, Usuario
@@ -62,6 +62,46 @@ class MosaicoTests(Base):
         for etiqueta in ("Crítica", "Urgente", "Importante"):
             self.assertContains(r, etiqueta)
         self.assertNotContains(r, "<select")
+
+
+class MaquinaAsignadaTests(Base):
+    """Operador con máquinas asignadas (Usuarios → «Máquinas»): entra directo a la suya y solo ve esas."""
+
+    def setUp(self):
+        super().setUp()
+        self.otra = NodoActivo.objects.create(nombre="Extrusora 2", nivel=Nivel.MAQUINA)
+
+    def test_con_una_maquina_entra_directo_a_ella(self):
+        OperadorMaquina.objects.create(operador=self.op, maquina=self.maquina)
+        r = self.client.get("/reportar/")
+        self.assertRedirects(r, f"/reportar/{self.maquina.pk}/")
+        r = self.client.get(f"/reportar/{self.maquina.pk}/")
+        self.assertContains(r, "Corte")
+        self.assertNotContains(r, ">Máquinas</a>", html=False)  # no hay otra máquina que elegir
+        self.assertContains(r, "data-banner-borrador")          # el aviso de reporte sin terminar sigue a la vista
+
+    def test_no_entra_a_otras_maquinas(self):
+        OperadorMaquina.objects.create(operador=self.op, maquina=self.maquina)
+        self.assertRedirects(self.client.get(f"/reportar/{self.otra.pk}/"), "/reportar/", target_status_code=302)
+        self.assertRedirects(self.client.get(f"/reportar/{self.otra.pk}/describir/"), "/reportar/",
+                             target_status_code=302)
+        self.assertRedirects(self.client.get("/reportar/crear/"), "/reportar/", target_status_code=302)
+
+    def test_con_varias_ve_solo_las_suyas_y_no_crea_maquinas(self):
+        tercera = NodoActivo.objects.create(nombre="Cortadora", nivel=Nivel.MAQUINA)
+        OperadorMaquina.objects.create(operador=self.op, maquina=self.maquina)
+        OperadorMaquina.objects.create(operador=self.op, maquina=tercera)
+        r = self.client.get("/reportar/")
+        self.assertContains(r, "Laminadora 6")
+        self.assertContains(r, "Cortadora")
+        self.assertNotContains(r, "Extrusora 2")
+        self.assertNotContains(r, "+ Crear máquina")
+
+    def test_sin_maquinas_ve_toda_la_planta(self):
+        r = self.client.get("/reportar/")
+        self.assertContains(r, "Laminadora 6")
+        self.assertContains(r, "Extrusora 2")
+        self.assertContains(r, "+ Crear máquina")
 
 
 class CrearNodoTests(Base):

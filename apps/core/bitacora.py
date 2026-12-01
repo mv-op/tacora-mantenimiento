@@ -1,6 +1,8 @@
 """Bitácora de la planta: todo lo reportado, del más reciente al más antiguo, agrupado por día y turno.
 
 La ven todos los roles. Sirve para que cada turno se entere de lo que pasó en los anteriores.
+Operadores y coordinadores con máquinas asignadas (Usuarios → «Máquinas») ven solo esas máquinas; técnicos,
+administradores y quien aún no tiene máquinas ven toda la planta.
 Filtros (en la dirección, para poder compartir o recargar): máquina, periodo, turno y solo pendientes.
 """
 
@@ -15,6 +17,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from apps.activos.models import CoordinadorMaquina, Nivel, NodoActivo
+from apps.activos.servicios import maquinas_asignadas
 from apps.tickets.consultas import RAIZ
 from apps.tickets.models import Estado, Ticket, Turno
 from apps.usuarios.models import Rol
@@ -105,6 +108,9 @@ def bitacora(request):
     # Solo reportes (las tareas se muestran dentro de su reporte). Los anulados (duplicados) no aportan.
     base = (Ticket.objects.filter(padre__isnull=True, reportado_en__gte=desde).exclude(estado=Estado.ANULADO)
             .annotate(raiz=RAIZ))
+    visibles = maquinas_asignadas(request.user)
+    if visibles:
+        base = base.filter(raiz__in=visibles)
     if filtros["turno"]:
         base = base.filter(turno=filtros["turno"])
     if filtros["pendientes"]:
@@ -112,12 +118,13 @@ def bitacora(request):
 
     # Conteo por máquina con los demás filtros, para mostrarlo en cada botón.
     conteo = dict(base.order_by().values_list("raiz").annotate(n=Count("pk")))
-    maquinas = list(NodoActivo.objects.filter(nivel=Nivel.MAQUINA, is_active=True).order_by("nombre"))
+    maquinas = NodoActivo.objects.filter(nivel=Nivel.MAQUINA, is_active=True).order_by("nombre")
+    maquinas = list(maquinas.filter(pk__in=visibles) if visibles else maquinas)
     for maquina in maquinas:
         maquina.n = conteo.get(maquina.pk, 0)
         maquina.url = _url(filtros, maquina=maquina.pk)
     maquina_elegida = next((m for m in maquinas if m.pk == filtros["maquina"]), None)
-    if filtros["maquina"] and maquina_elegida is None:
+    if filtros["maquina"] and maquina_elegida is None and (not visibles or filtros["maquina"] in visibles):
         # Máquina desactivada o inexistente: se busca igual para no perder su historial.
         maquina_elegida = NodoActivo.objects.filter(pk=filtros["maquina"], nivel=Nivel.MAQUINA).first()
 
@@ -162,6 +169,8 @@ def bitacora(request):
         "limite": LIMITE,
         "filtros": filtros,
         "maquinas": maquinas,
+        # Qué abarca la vista sin elegir máquina: toda la planta, sus máquinas o su única máquina.
+        "alcance": ("Toda la planta" if not visibles else maquinas[0].nombre if len(maquinas) == 1 else "Sus máquinas"),
         "maquina_elegida": maquina_elegida,
         "total_planta": sum(conteo.values()),
         "url_todas": _url(filtros, maquina=None),

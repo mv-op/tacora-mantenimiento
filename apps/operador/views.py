@@ -17,6 +17,7 @@ from apps.activos import servicios as activos
 from apps.activos.models import Nivel, NodoActivo
 from apps.tickets.models import Criticidad, Estado, Grupo, Ticket, Turno
 from apps.tickets.servicios import MIN_CARACTERES_DESCRIPCION, crear_ticket
+from apps.usuarios.models import Rol
 
 AYUDA_CRITICIDAD = {
     Criticidad.CRITICA: "Detiene la producción o es un riesgo de seguridad.",
@@ -34,6 +35,24 @@ def _padre_de_peticion(request):
     return _nodo_activo(padre_id) if padre_id and str(padre_id).isdigit() else None
 
 
+def _maquinas_del_operador(usuario):
+    """Máquinas activas asignadas a un operador (Usuarios → «Máquinas»). Vacío = puede reportar en toda la planta.
+
+    Solo limita a operadores: coordinadores y técnicos reportan en cualquier máquina. Es para simplificarle el
+    camino al operador, no un permiso: enviar_reporte no lo revisa, para no perder un reporte guardado sin conexión
+    si mientras tanto le cambian la máquina.
+    """
+    if usuario.rol != Rol.OPERADOR:
+        return set()
+    ids = activos.maquinas_asignadas(usuario)
+    return set(NodoActivo.objects.filter(pk__in=ids, is_active=True).values_list("pk", flat=True)) if ids else set()
+
+
+def _fuera_de_sus_maquinas(permitidas, nodo):
+    """True si el operador tiene máquinas y este nodo no cuelga de ninguna (None = la lista de máquinas)."""
+    return bool(permitidas) and (nodo is None or nodo.maquina.pk not in permitidas)
+
+
 def _pasos(nivel_actual):
     """Barra de 5 pasos: los niveles ya elegidos, el actual y los que faltan."""
     return [(nivel, "hecho" if nivel < nivel_actual else "actual" if nivel == nivel_actual else "pendiente")
@@ -43,19 +62,35 @@ def _pasos(nivel_actual):
 @login_required
 def mosaico(request, nodo_id=None):
     nodo = _nodo_activo(nodo_id) if nodo_id else None
+    permitidas = _maquinas_del_operador(request.user)
+    hijos = activos.hijos_activos(nodo)
+    if permitidas:
+        if nodo is None:
+            # Con una sola máquina se salta la lista y entra directo; con varias, solo ve las suyas.
+            if len(permitidas) == 1:
+                return redirect("reportar_nodo", next(iter(permitidas)))
+            hijos = hijos.filter(pk__in=permitidas)
+        elif _fuera_de_sus_maquinas(permitidas, nodo):
+            return redirect("reportar")
     nivel_hijos = activos.nivel_de_hijos(nodo)
     return render(request, "operador/mosaico.html", {
         "nodo": nodo,
         "ancestros": nodo.ancestros if nodo else [],
-        "hijos": activos.hijos_activos(nodo),
+        "hijos": hijos,
         "nivel_hijos": nivel_hijos,
         "pasos": _pasos(nivel_hijos or nodo.nivel),
+        "maquina_fija": len(permitidas) == 1,
+        # Un operador con máquinas asignadas no crea máquinas nuevas (sí unidades, sistemas, etc. dentro de la suya).
+        "puede_crear": nodo is not None or not permitidas,
     })
 
 
 @login_required
 def crear_nodo(request):
     padre = _padre_de_peticion(request)
+    permitidas = _maquinas_del_operador(request.user)
+    if _fuera_de_sus_maquinas(permitidas, padre):
+        return redirect("reportar")
     nivel = activos.nivel_de_hijos(padre)
     if nivel is None:
         return redirect("reportar_nodo", padre.pk)
@@ -74,7 +109,7 @@ def crear_nodo(request):
             return redirect("reportar_nodo", nodo.pk)
     return render(request, "operador/crear_nodo.html", {
         "padre": padre, "ancestros": padre.ancestros if padre else [], "nivel": nivel, "pasos": _pasos(nivel),
-        "error": error, "nombre": nombre,
+        "error": error, "nombre": nombre, "maquina_fija": len(permitidas) == 1,
         "sugerencias": activos.sugerencias(padre, nombre), "usados": activos.nombres_usados(padre, nombre),
     })
 
@@ -93,11 +128,14 @@ def sugerencias(request):
 @login_required
 def describir(request, nodo_id):
     nodo = _nodo_activo(nodo_id)
+    permitidas = _maquinas_del_operador(request.user)
+    if _fuera_de_sus_maquinas(permitidas, nodo):
+        return redirect("reportar")
     criticidades = [(valor, etiqueta, AYUDA_CRITICIDAD[valor]) for valor, etiqueta in Criticidad.choices]
     return render(request, "operador/describir.html", {
         "nodo": nodo, "ancestros": nodo.ancestros, "criticidades": criticidades,
         "turnos": Turno.values, "grupos": Grupo.values,
-        "minimo": MIN_CARACTERES_DESCRIPCION,
+        "minimo": MIN_CARACTERES_DESCRIPCION, "maquina_fija": len(permitidas) == 1,
     })
 
 

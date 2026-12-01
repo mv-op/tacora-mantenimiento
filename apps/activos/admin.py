@@ -10,7 +10,7 @@ from django.urls import path
 from simple_history.admin import SimpleHistoryAdmin
 
 from . import importacion, servicios
-from .models import CoordinadorMaquina, EstadoCuraduria, NodoActivo
+from .models import CoordinadorMaquina, EstadoCuraduria, NodoActivo, OperadorMaquina
 
 CARPETA_IMPORTACIONES = settings.DATA_DIR / "importaciones"
 
@@ -177,6 +177,13 @@ class NodoActivoAdmin(SimpleHistoryAdmin):
             nodo.is_active = False
             nodo.save()
         self.message_user(request, "Nodos desactivados.", messages.SUCCESS)
+
+
+@admin.register(OperadorMaquina)
+class OperadorMaquinaAdmin(admin.ModelAdmin):
+    list_display = ["operador", "maquina"]
+    list_filter = ["operador"]
+    autocomplete_fields = ["maquina"]
 
 
 @admin.register(CoordinadorMaquina)
