@@ -71,6 +71,27 @@ class IngresoTests(TestCase):
         r = self.client.get("/admin/login/?next=/admin/")
         self.assertRedirects(r, "/ingresar/?next=/admin/", fetch_redirect_response=False)
 
+    def test_admin_sin_permiso_no_crea_ciclo_de_redirecciones(self):
+        """Operador, técnico o coordinador con sesión abierta que llega a /admin/ va a su pantalla."""
+        for rol in (Rol.OPERADOR, Rol.TECNICO, Rol.COORDINADOR):
+            with self.subTest(rol=rol):
+                u = crear_usuario(f"u_{rol}")
+                u.rol = rol
+                listo_para_usar(u)
+                self.client.force_login(u)
+                r = self.client.get("/admin/", follow=True)
+                self.assertEqual(r.status_code, 200)
+                self.assertLess(len(r.redirect_chain), 5)
+                self.assertNotIn("/admin/", r.request["PATH_INFO"])
+                self.assertContains(r, "no tiene acceso al panel de administración")
+
+    def test_otro_usuario_entra_con_next_admin(self):
+        """La sesión del admin vence en /admin/ y otra persona entra en ese mismo navegador."""
+        listo_para_usar(crear_usuario())
+        r = self.client.post("/ingresar/?next=/admin/", {"usuario": "juan", "clave": CLAVE_PROPIA}, follow=True)
+        self.assertEqual(r.status_code, 200)
+        self.assertNotIn("/admin/", r.request["PATH_INFO"])
+
     def test_salir(self):
         self.client.force_login(listo_para_usar(crear_usuario()))
         self.client.post("/salir/")

@@ -5,6 +5,7 @@ from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.http import HttpResponse
 from django.shortcuts import redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.cache import never_cache
@@ -40,6 +41,22 @@ def ingresar(request):
             error = "Usuario o contraseña incorrectos."
     return render(request, "usuarios/ingresar.html",
                   {"error": error, "usuario_escrito": usuario_escrito, "next": _siguiente(request, "")})
+
+
+def admin_login(request):
+    """El admin de Django usa el ingreso de la app.
+
+    Si llega alguien con sesión abierta, es porque su rol no tiene acceso al admin: se le lleva a su
+    pantalla principal. Devolverlo a "ingresar" crearía un ciclo infinito de redirecciones
+    (ingresar → admin → admin/login → ingresar…).
+    """
+    if request.user.is_authenticated:
+        messages.warning(request, "Su usuario no tiene acceso al panel de administración.")
+        return redirect("inicio")
+    destino = reverse("ingresar")
+    if request.META.get("QUERY_STRING"):
+        destino += "?" + request.META["QUERY_STRING"]
+    return redirect(destino)
 
 
 @require_POST

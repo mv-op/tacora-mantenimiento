@@ -1,10 +1,11 @@
 from django.contrib import admin
 from django.urls import include, path
-from django.views.generic import RedirectView
+
+from apps.usuarios.views import admin_login
 
 urlpatterns = [
     # El admin usa el mismo ingreso de la app (con bloqueo por intentos).
-    path("admin/login/", RedirectView.as_view(pattern_name="ingresar", query_string=True)),
+    path("admin/login/", admin_login),
     path("admin/", admin.site.urls),
     path("", include("apps.usuarios.urls")),
     path("", include("apps.operador.urls")),

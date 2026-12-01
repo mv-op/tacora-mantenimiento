@@ -1,6 +1,6 @@
 # Progreso del proyecto — CMMS Tecnosur Mantenimiento
 
-Última actualización: 19 de octubre de 2026.
+Última actualización: 30 de noviembre de 2026.
 Siguiente sesión: **Fase 7 — probar en navegador y cargar datos del piloto** (DNS y HTTPS ya listos). Ver sección 5.
 
 ---
@@ -19,7 +19,7 @@ Siguiente sesión: **Fase 7 — probar en navegador y cargar datos del piloto** 
 | 8. Dashboards | Pendiente | — |
 | 9. Agente de monitoreo | Pendiente | — |
 
-- 132 pruebas automáticas, todas pasan: `.venv\Scripts\python manage.py test apps`
+- 134 pruebas automáticas, todas pasan: `.venv\Scripts\python manage.py test apps`
 - Repositorio en GitHub: https://github.com/mv-op/tacora-mantenimiento (rama `main`). **Hoy está público** (ver pendientes).
 
 ---
@@ -129,6 +129,16 @@ Nombre gratuito con HTTPS: `tecnosur-mantenimiento.34-174-134-168.sslip.io`. Req
 `CSRF_TRUSTED_ORIGINS` del `.env`, en el `server_name` de Nginx, y correr certbot para ese nombre. No toca Tacora.
 Se descartó: entrar solo por IP (sin HTTPS, habría que apagar la seguridad) y colgarla de `tecnosur.tacorapp.com`
 (obliga a editar el Nginx de Tacora y las cookies de sesión chocan).
+
+---
+
+## 5b. Arreglos después del despliegue
+
+- **30 nov 2026 — Ciclo de redirecciones en `/admin/`.** Un operador, técnico o coordinador con sesión abierta que
+  llegaba a `/admin/` (por ejemplo, entrando con otro usuario en `/ingresar/?next=/admin/` después de que se cerró
+  la sesión del admin) caía en un ciclo `admin → admin/login → ingresar → admin` y el navegador mostraba
+  "demasiadas redirecciones"; solo se salía borrando los datos de navegación. Ahora `/admin/login/` lleva a quien
+  ya tiene sesión a su pantalla principal con el aviso "Su usuario no tiene acceso al panel de administración".
 
 ---
 
