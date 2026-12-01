@@ -36,6 +36,16 @@ El plan completo está en `docs/PLAN.md`. Léelo antes de empezar cualquier tare
 - Todas las notificaciones se crean desde una sola función `notificar()`. Solo notificaciones dentro de la app (sin correo).
 - Los textos libres (descripción, causa raíz, acción correctiva, recomendación) se guardan sin modificar.
 - Los tiempos de SLA y retrasos se calculan desde las fechas; no se guardan contadores.
+- Un reporte puede tener tareas hijas (`Ticket.padre`, un solo nivel), cada una con especialidad y técnico. Se cierra solo cuando terminan su técnico principal (si lo tiene) y todas sus tareas. El texto del operador no se toca: el coordinador agrega el suyo aparte (`diagnostico_coordinador`).
+- Cada reporte nuevo lleva turno (1–3) y grupo (1–3), obligatorios e independientes.
+
+## Diseño
+
+- Prioridad: que sea fácil de usar y no sature la vista. Ante dos opciones, la más simple para quien la usa.
+- Paleta de 4 colores con un solo significado, más grises para la estructura: azul = acción principal, información y selección; rojo = crítico, vencido o error; ámbar = atención (urgente, por vencer, pausa); verde = bien o terminado. No usar otros colores.
+- El color va como acento pequeño (borde fino, punto, color del texto), no en bloques grandes. Lo normal o "a tiempo" va en gris.
+- Sin emojis. Íconos solo con `{% icono "nombre" %}` (`apps/core/templatetags/iconos.py`): SVG de línea, de un solo tono, del color del texto.
+- Después de cambiar plantillas, compilar Tailwind: `bin\tailwindcss.exe -i static/src/app.css -o static/css/app.css --minify`.
 
 ## Despliegue
 

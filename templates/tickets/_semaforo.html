@@ -1,22 +1,24 @@
+{% load iconos %}
 {% load tickets %}
-{# Semáforo del plazo. `compacto`: etiqueta pequeña para tarjetas. cronometro.js actualiza texto y color. #}
+{# Plazo. Sin bloques de color: el texto va gris si está a tiempo, ámbar si está por vencer y rojo si se venció.  #}
+{# `compacto`: una línea para tarjetas. cronometro.js actualiza el texto y el color (mismas clases que COLORES). #}
 {% if s %}
   {% if compacto %}
-    <span class="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold
-                 {% if s.color == 'rojo' %}bg-red-600 text-white{% elif s.color == 'amarillo' %}bg-yellow-200 text-yellow-900{% else %}bg-green-100 text-green-800{% endif %}"
+    <span class="inline-flex items-center gap-1 text-xs font-semibold
+                 {% if s.color == 'rojo' %}text-red-600 font-bold{% elif s.color == 'amarillo' %}text-amber-700{% else %}text-slate-500{% endif %}"
           data-cronometro data-inicio="{{ s.inicio|epoch_ms }}" data-limite="{{ s.limite|epoch_ms }}"
           {% if s.congelado %}data-congelado="{{ s.medido_en|epoch_ms }}"{% endif %}
           title="{{ s.etiqueta }}: hasta las {{ s.limite|date:'H:i' }}">
-      ⏱ <span data-texto>{% include "tickets/_semaforo_texto.html" %}</span>
+      {% icono "reloj" %} <span data-texto>{% include "tickets/_semaforo_texto.html" %}</span>
     </span>
   {% else %}
-    <div class="rounded-xl px-4 py-3
-                {% if s.color == 'rojo' %}bg-red-600 text-white{% elif s.color == 'amarillo' %}bg-yellow-200 text-yellow-900{% else %}bg-green-100 text-green-800{% endif %}"
+    <div class="rounded-xl bg-slate-50 px-4 py-3 ring-1 ring-slate-200
+                {% if s.color == 'rojo' %}text-red-600 font-bold{% elif s.color == 'amarillo' %}text-amber-700{% else %}text-slate-500{% endif %}"
          data-cronometro data-inicio="{{ s.inicio|epoch_ms }}" data-limite="{{ s.limite|epoch_ms }}"
          {% if s.congelado %}data-congelado="{{ s.medido_en|epoch_ms }}"{% endif %}>
-      <div class="text-xs font-semibold uppercase tracking-wide opacity-80">{{ s.etiqueta }}</div>
-      <div class="text-xl font-bold">⏱ <span data-texto>{% include "tickets/_semaforo_texto.html" %}</span></div>
-      <div class="text-sm opacity-80">Hora límite: {{ s.limite|date:"H:i" }}{% if s.limite|date:"Ymd" != s.medido_en|date:"Ymd" %} del {{ s.limite|date:"j M" }}{% endif %}</div>
+      <div class="text-xs font-semibold uppercase tracking-wide text-slate-500">{{ s.etiqueta }}</div>
+      <div class="text-xl font-bold">{% icono "reloj" %} <span data-texto>{% include "tickets/_semaforo_texto.html" %}</span></div>
+      <div class="text-sm font-normal text-slate-500">Hora límite: {{ s.limite|date:"H:i" }}{% if s.limite|date:"Ymd" != s.medido_en|date:"Ymd" %} del {{ s.limite|date:"j M" }}{% endif %}</div>
     </div>
   {% endif %}
 {% endif %}

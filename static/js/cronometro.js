@@ -2,10 +2,11 @@
 (function () {
   "use strict";
 
+  // Solo color de texto (sin fondos): a tiempo en gris, por vencer en ámbar, vencido en rojo.
   const COLORES = {
-    verde: "bg-green-100 text-green-800",
-    amarillo: "bg-yellow-200 text-yellow-900",
-    rojo: "bg-red-600 text-white",
+    verde: "text-slate-500",
+    amarillo: "text-amber-700",
+    rojo: "text-red-600 font-bold",
   };
   const TODAS = Object.values(COLORES).join(" ").split(" ");
 

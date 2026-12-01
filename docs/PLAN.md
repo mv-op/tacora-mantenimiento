@@ -197,3 +197,16 @@ Cada fase termina con algo que funciona y se prueba antes de pasar a la siguient
 - [x] Dominio: tecnosur.mantenimiento.tacorapp.com.
 - [ ] Enviar el Excel del árbol de Tecnosur, o usar la plantilla que se genera en la Fase 2.
 - [ ] Más adelante: revisión legal de los términos y la autorización de datos (Ley 1581).
+
+## Cambios posteriores al plan (30 nov – 1 dic 2026)
+
+Pedidos por el cliente durante la Fase 7. El detalle está en `docs/PROGRESO.md`, sección 2b.
+
+- **Tareas hijas:** un reporte puede dividirse en tareas (especialidad, descripción y técnico propios) o recibir
+  tareas de apoyo si ya tiene técnico. Nuevo estado *Con tareas*. El reporte se cierra solo cuando terminan el técnico
+  principal y todas las tareas. Las tareas usan el plazo del reporte madre.
+- **Descripción del coordinador:** campo propio debajo del texto del operador, que no se modifica.
+- **Turno y grupo** (1 a 3 cada uno) en cada reporte.
+- **Bitácora** de toda la planta para los cuatro perfiles, con filtro por máquina, periodo y turno.
+- **Bandeja del coordinador** con filtro de máquina, tres columnas de acción y lo que está en manos de técnicos plegado.
+- **Diseño:** paleta de 4 colores (azul, rojo, ámbar, verde) más grises, color solo como acento, íconos de un solo tono.

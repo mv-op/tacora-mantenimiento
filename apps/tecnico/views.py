@@ -15,7 +15,7 @@ CAMPOS_CIERRE = ["causa_raiz", "accion_correctiva", "repuestos", "recomendacion_
 
 
 def _mi_orden(request, pk):
-    return get_object_or_404(Ticket.objects.select_related("nodo", "reportado_por"), pk=pk, tecnico=request.user)
+    return get_object_or_404(Ticket.objects.select_related("nodo", "reportado_por", "padre"), pk=pk, tecnico=request.user)
 
 
 @rol_requerido(Rol.TECNICO)
@@ -29,8 +29,11 @@ def mis_ordenes(request):
 @rol_requerido(Rol.TECNICO)
 def orden(request, pk):
     ticket = _mi_orden(request, pk)
+    tareas = list(ticket.tareas.select_related("tecnico").order_by("pk"))  # tareas de apoyo, si las hay
     return render(request, "tecnico/orden.html", {
         "ticket": ticket,
+        "tareas": tareas,
+        "tareas_terminadas": sum(t.estado in (Estado.CERRADO, Estado.ANULADO) for t in tareas),
         "s": sla.semaforo(ticket),
         "pausa": sla.tiempo_en_pausa(ticket),
         "acciones": acciones_permitidas(ticket, request.user),

@@ -9,7 +9,7 @@
     {% for ticket in activas %}
       {% include "tickets/_tarjeta.html" with destino="orden" mostrar_estado=True %}
     {% empty %}
-      <p class="rounded-2xl bg-white p-6 text-center text-slate-500 shadow">No tiene órdenes pendientes. 👍</p>
+      <p class="rounded-2xl bg-white p-6 text-center text-slate-500 shadow">No tiene órdenes pendientes.</p>
     {% endfor %}
   </div>
 

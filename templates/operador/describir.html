@@ -17,6 +17,34 @@
 
     <div data-errores hidden class="rounded-xl bg-red-100 p-4 text-red-800"></div>
 
+    {# Turno y grupo: botones grandes. El grupo se recuerda en este equipo (suele ser siempre el mismo). #}
+    <div class="grid gap-4 sm:grid-cols-2">
+      <fieldset>
+        <legend class="text-lg font-semibold">¿En qué turno está?</legend>
+        <div class="mt-2 grid grid-cols-3 gap-2">
+          {% for numero in turnos %}
+            <label class="cursor-pointer rounded-xl border-4 border-blue-100 bg-slate-50 py-3 text-center has-checked:border-blue-600 has-checked:bg-blue-50">
+              <input type="radio" name="turno" value="{{ numero }}" class="sr-only">
+              <span class="block text-xs font-semibold uppercase text-slate-500">Turno</span>
+              <span class="block text-3xl font-bold">{{ numero }}</span>
+            </label>
+          {% endfor %}
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend class="text-lg font-semibold">¿De qué grupo es?</legend>
+        <div class="mt-2 grid grid-cols-3 gap-2">
+          {% for numero in grupos %}
+            <label class="cursor-pointer rounded-xl border-4 border-blue-100 bg-slate-50 py-3 text-center has-checked:border-blue-600 has-checked:bg-blue-50">
+              <input type="radio" name="grupo" value="{{ numero }}" class="sr-only">
+              <span class="block text-xs font-semibold uppercase text-slate-500">Grupo</span>
+              <span class="block text-3xl font-bold">{{ numero }}</span>
+            </label>
+          {% endfor %}
+        </div>
+      </fieldset>
+    </div>
+
     <label class="block">
       <span class="text-lg font-semibold">¿Qué está pasando?</span>
       <textarea name="descripcion" rows="5" required data-minimo="{{ minimo }}" data-sin-contador
@@ -32,8 +60,8 @@
       {% for valor, etiqueta, ayuda in criticidades %}
         <label class="block cursor-pointer rounded-2xl border-4 bg-slate-50 p-4
                       {% if valor == 'critica' %}border-red-200 has-checked:border-red-600 has-checked:bg-red-50
-                      {% elif valor == 'urgente' %}border-orange-200 has-checked:border-orange-500 has-checked:bg-orange-50
-                      {% else %}border-yellow-200 has-checked:border-yellow-500 has-checked:bg-yellow-50{% endif %}">
+                      {% elif valor == 'urgente' %}border-amber-200 has-checked:border-amber-500 has-checked:bg-amber-50
+                      {% else %}border-slate-200 has-checked:border-slate-500 has-checked:bg-slate-100{% endif %}">
           <input type="radio" name="criticidad" value="{{ valor }}" class="sr-only">
           <span class="block text-xl font-bold">{{ etiqueta }}</span>
           <span class="block text-slate-600">{{ ayuda }}</span>
@@ -41,7 +69,7 @@
       {% endfor %}
     </fieldset>
 
-    <button type="submit" class="w-full rounded-xl bg-red-600 px-6 py-5 text-xl font-bold text-white">Enviar reporte</button>
+    <button type="submit" class="w-full rounded-xl bg-blue-600 px-6 py-5 text-xl font-bold text-white">Enviar reporte</button>
     <button type="button" data-descartar class="w-full rounded-xl bg-slate-200 px-6 py-3 text-lg font-semibold">Descartar y volver</button>
   </form>
 {% endblock %}

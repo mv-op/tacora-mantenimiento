@@ -56,10 +56,12 @@ class ReglaSLAAdmin(SimpleHistoryAdmin):
 class TicketAdmin(SimpleHistoryAdmin):
     """Los tickets se crean y cambian de estado desde la app, no desde el admin."""
 
-    list_display = ["id", "nodo", "criticidad", "estado", "reportado_por", "tecnico", "reportado_en"]
-    list_filter = ["estado", "criticidad"]
-    search_fields = ["descripcion", "nodo__nombre"]
-    readonly_fields = ["uuid_cliente", "nodo", "descripcion", "criticidad", "estado", "reportado_por", "tecnico",
+    list_display = ["id", "nodo", "padre", "especialidad", "criticidad", "estado", "turno", "grupo", "reportado_por",
+                    "tecnico", "reportado_en"]
+    list_filter = ["estado", "criticidad", "turno", "grupo", "especialidad"]
+    search_fields = ["descripcion", "diagnostico_coordinador", "nodo__nombre"]
+    readonly_fields = ["uuid_cliente", "padre", "especialidad", "nodo", "descripcion", "diagnostico_coordinador",
+                       "diagnostico_por", "diagnostico_en", "criticidad", "turno", "grupo", "estado", "reportado_por", "tecnico",
                        "reportado_en", "asignado_en", "iniciado_en", "resuelto_en", "cerrado_en", "anulado_en"]
     inlines = [EventoInline, CierreInline, ContraReporteInline]
 

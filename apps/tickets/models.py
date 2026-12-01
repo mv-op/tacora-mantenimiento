@@ -18,6 +18,7 @@ class Estado(models.TextChoices):
     ASIGNADO = "asignado", "Asignado"
     EN_PROCESO = "en_proceso", "En proceso"
     EN_PAUSA = "en_pausa", "En pausa"
+    CON_TAREAS = "con_tareas", "Con tareas"
     RESUELTO = "resuelto", "Resuelto (pendiente de validación)"
     CERRADO = "cerrado", "Cerrado"
     ANULADO = "anulado", "Anulado"
@@ -34,6 +35,36 @@ class TipoEvento(models.TextChoices):
     VALIDAR = "validar", "Validado y cerrado"
     RECHAZAR = "rechazar", "Cierre rechazado"
     ANULAR = "anular", "Anulado"
+    EDITAR = "editar", "Editado por el coordinador"
+    DIVIDIR = "dividir", "Dividido en tareas"
+    AGREGAR_TAREA = "agregar_tarea", "Tarea agregada"
+    CERRAR_POR_TAREAS = "cerrar_tareas", "Cerrado (todas las tareas terminaron)"
+    REABRIR_SIN_TAREAS = "reabrir", "Vuelve a por asignar (se anularon todas las tareas)"
+
+
+class Turno(models.IntegerChoices):
+    T1 = 1, "Turno 1"
+    T2 = 2, "Turno 2"
+    T3 = 3, "Turno 3"
+
+
+class Grupo(models.IntegerChoices):
+    """Cuadrilla del operador. Es independiente del turno: el grupo 3 puede estar en el turno 2."""
+
+    G1 = 1, "Grupo 1"
+    G2 = 2, "Grupo 2"
+    G3 = 3, "Grupo 3"
+
+
+class Especialidad(models.TextChoices):
+    """Tipo de trabajo de una tarea hija."""
+
+    MECANICA = "mecanica", "Mecánica"
+    ELECTRONICA = "electronica", "Electrónica"
+    NEUMATICA = "neumatica", "Neumática"
+    APLICACION_GOMA = "aplicacion_goma", "Aplicación de goma"
+    ELECTRICA = "electrica", "Eléctrica"
+    SOFTWARE = "software", "Software"
 
 
 def formato_minutos(minutos):
@@ -72,12 +103,25 @@ class ReglaSLA(models.Model):
 
 
 class Ticket(models.Model):
-    """El estado solo cambia por la función de servicio de transiciones (Fase 5), nunca desde las vistas."""
+    """El estado solo cambia por la función de servicio de transiciones (Fase 5), nunca desde las vistas.
+
+    Un ticket puede ser un reporte (sin padre) o una tarea hija de un reporte (con padre). El coordinador divide
+    un reporte en tareas, cada una con su especialidad y su técnico; las tareas siguen el ciclo normal y el
+    reporte madre se cierra cuando todas terminan. Solo hay un nivel: una tarea no se subdivide.
+    """
 
     uuid_cliente = models.UUIDField("UUID del cliente", unique=True)
+    padre = models.ForeignKey(
+        "self", on_delete=models.PROTECT, null=True, blank=True, related_name="tareas",
+        verbose_name="reporte madre",
+    )
+    especialidad = models.CharField("especialidad", max_length=20, choices=Especialidad.choices, blank=True)
     nodo = models.ForeignKey(NodoActivo, on_delete=models.PROTECT, related_name="tickets", verbose_name="activo")
     descripcion = models.TextField("descripción")
     criticidad = models.CharField("criticidad", max_length=20, choices=Criticidad.choices)
+    # Turno y grupo de quien reporta. Obligatorios en los reportes nuevos; vacíos en tareas y reportes antiguos.
+    turno = models.PositiveSmallIntegerField("turno", choices=Turno.choices, null=True, blank=True)
+    grupo = models.PositiveSmallIntegerField("grupo", choices=Grupo.choices, null=True, blank=True)
     estado = models.CharField("estado", max_length=20, choices=Estado.choices, default=Estado.REPORTADO)
     reportado_por = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="tickets_reportados",
@@ -87,6 +131,13 @@ class Ticket(models.Model):
         settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, blank=True,
         related_name="tickets_asignados", verbose_name="técnico",
     )
+    # Texto del coordinador que amplía el reporte. El del operador (descripcion) nunca se modifica.
+    diagnostico_coordinador = models.TextField("descripción del coordinador", blank=True)
+    diagnostico_por = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, blank=True,
+        related_name="+", verbose_name="descripción escrita por",
+    )
+    diagnostico_en = models.DateTimeField("descripción actualizada en", null=True, blank=True)
     # Fechas por hito. El detalle completo (pausas, rechazos) está en EventoTicket.
     reportado_en = models.DateTimeField("reportado en", default=timezone.now)
     asignado_en = models.DateTimeField("asignado en", null=True, blank=True)
@@ -104,7 +155,13 @@ class Ticket(models.Model):
         indexes = [models.Index(fields=["estado", "criticidad"])]
 
     def __str__(self):
+        if self.padre_id:
+            return f"#{self.pk} · Tarea {self.get_especialidad_display()} de #{self.padre_id} · {self.get_estado_display()}"
         return f"#{self.pk} · {self.nodo.nombre} · {self.get_estado_display()}"
+
+    @property
+    def es_tarea(self):
+        return self.padre_id is not None
 
 
 class EventoTicket(models.Model):

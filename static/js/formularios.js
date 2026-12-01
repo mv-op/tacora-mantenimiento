@@ -10,7 +10,9 @@
   function medir(campo) {
     const minimo = Number(campo.dataset.minimo);
     const largo = campo.value.trim().length;
-    return { minimo: minimo, largo: largo, completo: largo >= minimo };
+    // data-opcional: vacío también vale (si se escribe algo, debe llegar al mínimo).
+    const vacioPermitido = campo.hasAttribute("data-opcional") && largo === 0;
+    return { minimo: minimo, largo: largo, completo: vacioPermitido || largo >= minimo };
   }
 
   function pintar(campo, forzar) {

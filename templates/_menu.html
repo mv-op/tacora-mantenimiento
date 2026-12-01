@@ -6,7 +6,7 @@
     <div class="mx-auto flex max-w-3xl">
       {% for opcion, activa in menu %}
         <a href="{% url opcion.url %}" {% if activa %}aria-current="page"{% endif %}
-           class="flex flex-1 items-center justify-center border-t-4 px-1 py-3 text-center text-sm font-semibold leading-tight
+           class="flex flex-1 items-center justify-center border-t-4 px-1 py-3 text-center {% if menu|length > 5 %}text-xs{% else %}text-sm{% endif %} font-semibold leading-tight
                   sm:border-t-0 sm:border-b-4 sm:text-base
                   {% if activa %}border-blue-600 bg-blue-50 text-blue-800{% else %}border-transparent text-slate-600 active:bg-slate-100{% endif %}">
           {{ opcion.etiqueta }}

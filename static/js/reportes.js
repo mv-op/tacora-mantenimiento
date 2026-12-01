@@ -10,6 +10,7 @@
 
   const CLAVE_BORRADOR = "mantenimiento." + usuario + ".borrador";
   const CLAVE_PENDIENTES = "mantenimiento." + usuario + ".pendientes";
+  const CLAVE_GRUPO = "mantenimiento." + usuario + ".grupo"; // último grupo elegido en este equipo
 
   // Almacenamiento local (puede fallar en modo privado: entonces solo no se guarda).
   function leer(clave, porDefecto) {
@@ -48,7 +49,7 @@
   // Envía un reporte. Devuelve {estado: "ok" | "invalido" | "sin_sesion" | "sin_red", ...}.
   async function enviar(reporte, automatico) {
     const datos = new FormData();
-    ["uuid", "nodo", "descripcion", "criticidad"].forEach(function (campo) { datos.append(campo, reporte[campo] || ""); });
+    ["uuid", "nodo", "descripcion", "criticidad", "turno", "grupo"].forEach(function (campo) { datos.append(campo, reporte[campo] || ""); });
     const cabeceras = { "X-CSRFToken": csrf() };
     if (automatico) cabeceras["X-Consulta-Automatica"] = "1";
     let respuesta;
@@ -163,24 +164,32 @@
     // Se retoma el borrador si es del mismo activo; si no, empieza uno nuevo con su UUID.
     let borrador = leer(CLAVE_BORRADOR, null);
     if (!borrador || String(borrador.nodo) !== String(nodo)) {
-      borrador = { uuid: nuevoUuid(), nodo: nodo, ruta: formulario.dataset.ruta, descripcion: "", criticidad: "" };
+      borrador = { uuid: nuevoUuid(), nodo: nodo, ruta: formulario.dataset.ruta, descripcion: "", criticidad: "",
+                   turno: "", grupo: leer(CLAVE_GRUPO, "") };
       guardar(CLAVE_BORRADOR, borrador);
     }
     texto.value = borrador.descripcion || "";
-    if (borrador.criticidad) {
-      const opcion = formulario.querySelector("[name=criticidad][value='" + borrador.criticidad + "']");
+    ["criticidad", "turno", "grupo"].forEach(function (campo) {
+      if (!borrador[campo]) return;
+      const opcion = formulario.querySelector("[name=" + campo + "][value='" + borrador[campo] + "']");
       if (opcion) opcion.checked = true;
-    }
+    });
 
     function actualizarContador() {
       const largo = texto.value.trim().length;
       contador.textContent = largo;
       contador.className = largo >= minimo ? "font-semibold text-green-700" : "";
     }
+    function elegido(campo) {
+      const opcion = formulario.querySelector("[name=" + campo + "]:checked");
+      return opcion ? opcion.value : "";
+    }
     function guardarBorrador() {
-      const elegida = formulario.querySelector("[name=criticidad]:checked");
       borrador.descripcion = texto.value;
-      borrador.criticidad = elegida ? elegida.value : "";
+      borrador.criticidad = elegido("criticidad");
+      borrador.turno = elegido("turno");
+      borrador.grupo = elegido("grupo");
+      if (borrador.grupo) guardar(CLAVE_GRUPO, borrador.grupo);
       guardar(CLAVE_BORRADOR, borrador);
     }
     function mostrarErrores(lista) {
@@ -213,6 +222,8 @@
       if (boton.dataset.enviando) return; // doble toque: ya se está enviando
       guardarBorrador();
       const faltantes = [];
+      if (!borrador.turno) faltantes.push("Elija el turno.");
+      if (!borrador.grupo) faltantes.push("Elija el grupo.");
       if (texto.value.trim().length < minimo) faltantes.push("Describa la falla con al menos " + minimo + " caracteres.");
       if (!borrador.criticidad) faltantes.push("Elija la criticidad.");
       if (faltantes.length) {

@@ -19,6 +19,7 @@ class TipoNotificacion(models.TextChoices):
     CIERRE_RECHAZADO = "cierre_rechazado", "Cierre rechazado"
     TICKET_CERRADO = "ticket_cerrado", "Ticket cerrado"
     TICKET_ANULADO = "ticket_anulado", "Reporte anulado"
+    TAREA_APOYO = "tarea_apoyo", "Tarea de apoyo agregada"
     SLA_POR_VENCER = "sla_por_vencer", "Plazo por vencer"
     SLA_VENCIDO = "sla_vencido", "Plazo vencido"
     NODO_PENDIENTE = "nodo_pendiente", "Nodo nuevo pendiente de curaduría"
@@ -27,26 +28,33 @@ class TipoNotificacion(models.TextChoices):
 
 TIPOS_SLA = [TipoNotificacion.SLA_POR_VENCER, TipoNotificacion.SLA_VENCIDO]
 
-# Color de cada tipo: (tarjeta con borde, punto/etiqueta). Clases completas para que Tailwind las encuentre.
+# Color de cada tipo, con la paleta de 4 colores: azul = información, ámbar = atención, rojo = crítico o vencido,
+# verde = resuelto o cerrado; gris = lo demás. Clases completas para que Tailwind las encuentre.
 T = TipoNotificacion
+AZUL = {"tarjeta": "border-blue-500 bg-blue-50", "etiqueta": "bg-blue-600 text-white"}
+AMBAR = {"tarjeta": "border-amber-500 bg-amber-50", "etiqueta": "bg-amber-500 text-white"}
+ROJO = {"tarjeta": "border-red-600 bg-red-50", "etiqueta": "bg-red-600 text-white"}
+VERDE = {"tarjeta": "border-green-600 bg-green-50", "etiqueta": "bg-green-600 text-white"}
+GRIS = {"tarjeta": "border-slate-400 bg-white", "etiqueta": "bg-slate-600 text-white"}
 ESTILOS = {
-    T.NUEVO_REPORTE: {"tarjeta": "border-blue-500 bg-blue-50", "etiqueta": "bg-blue-600 text-white"},
-    T.REPORTE_CRITICO: {"tarjeta": "border-red-600 bg-red-50", "etiqueta": "bg-red-600 text-white"},
-    T.TICKET_ASIGNADO: {"tarjeta": "border-indigo-500 bg-indigo-50", "etiqueta": "bg-indigo-600 text-white"},
-    T.TICKET_REASIGNADO: {"tarjeta": "border-indigo-500 bg-indigo-50", "etiqueta": "bg-indigo-600 text-white"},
-    T.TRABAJO_INICIADO: {"tarjeta": "border-amber-500 bg-amber-50", "etiqueta": "bg-amber-500 text-white"},
-    T.CONTRA_REPORTE: {"tarjeta": "border-orange-500 bg-orange-50", "etiqueta": "bg-orange-500 text-white"},
-    T.RESPUESTA_CONTRA_REPORTE: {"tarjeta": "border-orange-500 bg-orange-50", "etiqueta": "bg-orange-500 text-white"},
-    T.RESUELTO_PENDIENTE: {"tarjeta": "border-teal-500 bg-teal-50", "etiqueta": "bg-teal-600 text-white"},
-    T.CIERRE_RECHAZADO: {"tarjeta": "border-rose-600 bg-rose-50", "etiqueta": "bg-rose-600 text-white"},
-    T.TICKET_CERRADO: {"tarjeta": "border-green-600 bg-green-50", "etiqueta": "bg-green-600 text-white"},
-    T.TICKET_ANULADO: {"tarjeta": "border-slate-400 bg-slate-50", "etiqueta": "bg-slate-500 text-white"},
-    T.SLA_POR_VENCER: {"tarjeta": "border-yellow-400 bg-yellow-50", "etiqueta": "bg-yellow-400 text-yellow-950"},
-    T.SLA_VENCIDO: {"tarjeta": "border-red-700 bg-red-100", "etiqueta": "bg-red-700 text-white"},
-    T.NODO_PENDIENTE: {"tarjeta": "border-violet-500 bg-violet-50", "etiqueta": "bg-violet-600 text-white"},
-    T.HALLAZGO_AGENTE: {"tarjeta": "border-fuchsia-500 bg-fuchsia-50", "etiqueta": "bg-fuchsia-600 text-white"},
+    T.NUEVO_REPORTE: AZUL,
+    T.REPORTE_CRITICO: ROJO,
+    T.TICKET_ASIGNADO: AZUL,
+    T.TICKET_REASIGNADO: AZUL,
+    T.TRABAJO_INICIADO: GRIS,
+    T.CONTRA_REPORTE: AMBAR,
+    T.RESPUESTA_CONTRA_REPORTE: AMBAR,
+    T.RESUELTO_PENDIENTE: VERDE,
+    T.CIERRE_RECHAZADO: ROJO,
+    T.TICKET_CERRADO: VERDE,
+    T.TICKET_ANULADO: GRIS,
+    T.TAREA_APOYO: AZUL,
+    T.SLA_POR_VENCER: AMBAR,
+    T.SLA_VENCIDO: ROJO,
+    T.NODO_PENDIENTE: GRIS,
+    T.HALLAZGO_AGENTE: AMBAR,
 }
-ESTILO_POR_DEFECTO = {"tarjeta": "border-slate-400 bg-white", "etiqueta": "bg-slate-500 text-white"}
+ESTILO_POR_DEFECTO = GRIS
 
 
 class Prioridad(models.TextChoices):

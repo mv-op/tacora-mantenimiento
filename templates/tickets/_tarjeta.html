@@ -1,30 +1,29 @@
-{# Tarjeta de ticket para listas y columnas.                                                       #}
-{# Recibe: ticket (con .sla), destino (nombre de URL). Opcionales: mostrar_estado, mostrar_tecnico, sin_plazo. #}
+{% load iconos %}
+{# Tarjeta de ticket para listas y columnas. Diseño limpio: fondo blanco, texto gris y un solo acento de color      #}
+{# (el borde izquierdo: rojo = crítica, ámbar = urgente, gris = importante). El plazo solo se colorea si apremia.    #}
+{# Recibe: ticket (con .sla), destino (nombre de URL). Opcionales: mostrar_estado, mostrar_tecnico, sin_plazo.      #}
 <a href="{% url destino ticket.pk %}"
-   class="flex overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-slate-200 transition hover:ring-2 hover:ring-blue-400 active:bg-slate-50">
-  {# Franja de color según la criticidad. #}
-  <div class="w-2 shrink-0 {% if ticket.criticidad == 'critica' %}bg-red-600{% elif ticket.criticidad == 'urgente' %}bg-orange-500{% else %}bg-yellow-400{% endif %}"></div>
+   class="block rounded-xl border-l-4 bg-white p-3 shadow-sm ring-1 ring-slate-200 transition hover:ring-2 hover:ring-blue-400 active:bg-slate-50
+          {% if ticket.criticidad == 'critica' %}border-red-500{% elif ticket.criticidad == 'urgente' %}border-amber-400{% else %}border-slate-300{% endif %}">
+  <div class="flex items-center justify-between gap-2 text-xs">
+    <span class="font-semibold {% if ticket.criticidad == 'critica' %}text-red-600{% elif ticket.criticidad == 'urgente' %}text-amber-700{% else %}text-slate-500{% endif %}">{{ ticket.get_criticidad_display }}</span>
+    <span class="text-slate-400">#{{ ticket.pk }} · {{ ticket.reportado_en|date:"j M, H:i" }}{% if ticket.turno %} · T{{ ticket.turno }} G{{ ticket.grupo }}{% endif %}</span>
+  </div>
 
-  <div class="min-w-0 flex-1 p-3">
-    <div class="flex items-center justify-between gap-2 text-xs">
-      <span class="font-bold uppercase tracking-wide
-                   {% if ticket.criticidad == 'critica' %}text-red-700{% elif ticket.criticidad == 'urgente' %}text-orange-700{% else %}text-yellow-700{% endif %}">
-        ● {{ ticket.get_criticidad_display }}
-      </span>
-      <span class="text-slate-500">#{{ ticket.pk }} · {{ ticket.reportado_en|date:"j M, H:i" }}</span>
-    </div>
+  <div class="mt-1 truncate font-semibold text-slate-900">{{ ticket.nodo.nombre }}</div>
+  {% if ticket.nodo.ruta_padre %}<div class="truncate text-xs text-slate-500">{{ ticket.nodo.ruta_padre }}</div>{% endif %}
 
-    <div class="mt-1 truncate text-base font-bold text-slate-900">{{ ticket.nodo.nombre }}</div>
-    {% if ticket.nodo.ruta_padre %}<div class="truncate text-xs text-slate-500">{{ ticket.nodo.ruta_padre }}</div>{% endif %}
+  {% if ticket.padre_id %}
+    <div class="mt-1 text-xs font-semibold text-slate-600">{% icono "herramienta" %} Tarea {{ ticket.get_especialidad_display }} · reporte #{{ ticket.padre_id }}</div>
+  {% endif %}
+  <p class="mt-1 line-clamp-2 text-sm text-slate-600">{{ ticket.descripcion }}</p>
 
-    <p class="mt-1.5 line-clamp-2 text-sm text-slate-700">{{ ticket.descripcion }}</p>
-
-    <div class="mt-2 flex flex-wrap items-center gap-1.5">
-      {% if mostrar_estado %}{% include "operador/_estado.html" %}{% endif %}
-      {% if not sin_plazo %}{% include "tickets/_semaforo.html" with s=ticket.sla compacto=True %}{% endif %}
-      {% if mostrar_tecnico and ticket.tecnico %}
-        <span class="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700">👷 {{ ticket.tecnico }}</span>
-      {% endif %}
-    </div>
+  <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600">
+    {% if mostrar_estado %}{% include "operador/_estado.html" %}{% endif %}
+    {% if not sin_plazo %}{% include "tickets/_semaforo.html" with s=ticket.sla compacto=True %}{% endif %}
+    {% if mostrar_tecnico and ticket.tecnico %}<span>{% icono "usuario" %} {{ ticket.tecnico }}</span>{% endif %}
+    {% if ticket.tareas_total and ticket.estado != "con_tareas" %}
+      <span>{% icono "herramienta" %} Apoyo {{ ticket.tareas_terminadas }}/{{ ticket.tareas_total }}</span>
+    {% endif %}
   </div>
 </a>

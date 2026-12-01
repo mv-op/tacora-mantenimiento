@@ -1,4 +1,4 @@
-{% load static %}<!doctype html>
+{% load static iconos %}<!doctype html>
 <html lang="es">
 <head>
   <meta charset="utf-8">
@@ -48,7 +48,7 @@
   {% if user.rol == "coordinador" or user.rol == "tecnico" %}
     <button type="button" id="activar-sonido" hidden
             class="fixed bottom-24 left-4 z-30 rounded-full bg-amber-500 px-5 py-3 font-semibold text-white shadow-lg sm:bottom-4">
-      🔔 Activar sonido
+      {% icono "campana" %} Activar sonido
     </button>
   {% endif %}
 
@@ -83,7 +83,7 @@
       if (!boton) return;
       if (boton.dataset.enviando) { e.preventDefault(); return; }
       boton.dataset.enviando = "1";
-      boton.dataset.textoOriginal = boton.textContent;
+      boton.dataset.textoOriginal = boton.innerHTML;  // innerHTML: conserva el ícono del botón
       boton.textContent = "Enviando…";
       // Se deshabilita después del envío para que el formulario incluya el valor del botón.
       setTimeout(function () { boton.disabled = true; }, 0);
@@ -92,7 +92,7 @@
     document.addEventListener("htmx:afterRequest", function (e) {
       e.target.querySelectorAll("[data-enviando]").forEach(function (boton) {
         boton.disabled = false;
-        boton.textContent = boton.dataset.textoOriginal;
+        boton.innerHTML = boton.dataset.textoOriginal;
         delete boton.dataset.enviando;
       });
     });

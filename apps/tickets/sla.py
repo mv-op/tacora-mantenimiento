@@ -3,6 +3,8 @@
 - Reportado: cuenta el plazo para asignar, desde que se reportó.
 - Asignado, en proceso o en pausa: cuenta el plazo para resolver, desde que se reportó.
   La pausa no detiene el reloj; el tiempo en pausa se informa aparte.
+- Con tareas (reporte madre dividido): cuenta el plazo para resolver, desde que se reportó.
+- Tarea hija: usa el plazo para resolver del reporte madre (no reinicia el reloj al dividir).
 - Resuelto: el semáforo queda congelado en el momento en que se resolvió.
 - Cerrado o anulado: sin semáforo.
 
@@ -59,12 +61,14 @@ def semaforo(ticket, reglas=None, ahora=None):
     if regla is None or ticket.estado in (Estado.CERRADO, Estado.ANULADO):
         return None
     ahora = ahora or timezone.now()
-    if ticket.estado == Estado.REPORTADO:
+    if ticket.estado == Estado.REPORTADO and not ticket.padre_id:
         meta, minutos = "asignar", regla.minutos_para_asignar
     else:
         meta, minutos = "resolver", regla.minutos_para_resolver
+    # Una tarea hija no reinicia el reloj: su plazo es el del reporte madre.
+    inicio = ticket.padre.reportado_en if ticket.padre_id else ticket.reportado_en
     congelado = ticket.estado == Estado.RESUELTO and ticket.resuelto_en is not None
-    return Semaforo(meta=meta, inicio=ticket.reportado_en, limite=ticket.reportado_en + timedelta(minutes=minutos),
+    return Semaforo(meta=meta, inicio=inicio, limite=inicio + timedelta(minutes=minutos),
                     medido_en=ticket.resuelto_en if congelado else ahora, congelado=congelado)
 
 

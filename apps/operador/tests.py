@@ -27,7 +27,8 @@ class Base(TestCase):
         self.unidad = NodoActivo.objects.create(nombre="Corte", nivel=Nivel.UNIDAD, padre=self.maquina)
 
     def enviar(self, **cambios):
-        datos = {"uuid": str(uuid.uuid4()), "nodo": self.unidad.pk, "descripcion": DESCRIPCION, "criticidad": "urgente"}
+        datos = {"uuid": str(uuid.uuid4()), "nodo": self.unidad.pk, "descripcion": DESCRIPCION, "criticidad": "urgente",
+                 "turno": "2", "grupo": "3"}
         datos.update(cambios)
         return self.client.post("/reportes/enviar/", datos), datos
 
@@ -42,7 +43,7 @@ class MosaicoTests(Base):
         r = self.client.get(f"/reportar/{self.maquina.pk}/")
         self.assertContains(r, "Reportar falla aquí")
         self.assertContains(r, "Paso 2 de 5")
-        self.assertContains(r, "bg-emerald-600")  # color de Unidad
+        self.assertContains(r, "Elija la unidad")  # el nivel lo dice el texto (todos los niveles van en azul)
         self.assertContains(r, "Corte")
         self.assertContains(r, "+ Crear unidad")
 
@@ -137,6 +138,17 @@ class EnviarReporteTests(Base):
         self.assertEqual(r2.status_code, 200)
         self.assertEqual(Ticket.objects.count(), 1)
 
+    def test_guarda_turno_y_grupo_independientes(self):
+        """Se puede estar en el turno 2 y ser del grupo 3."""
+        self.enviar(turno="2", grupo="3")
+        ticket = Ticket.objects.get()
+        self.assertEqual((ticket.turno, ticket.grupo), (2, 3))
+
+    def test_formulario_tiene_turno_y_grupo(self):
+        r = self.client.get(f"/reportar/{self.unidad.pk}/describir/")
+        self.assertContains(r, 'name="turno"', count=3)
+        self.assertContains(r, 'name="grupo"', count=3)
+
     def test_descripcion_se_guarda_sin_modificar(self):
         texto = "  Ruido FUERTE…\n¡desde ayer!  sin cambios  "
         self.enviar(descripcion=texto)
@@ -150,6 +162,10 @@ class EnviarReporteTests(Base):
             ({"nodo": "999"}, "ya no está disponible"),
             ({"nodo": "abc"}, "ya no está disponible"),
             ({"uuid": "no-es-uuid"}, "código válido"),
+            ({"turno": ""}, "Elija el turno"),
+            ({"turno": "4"}, "Elija el turno"),
+            ({"grupo": ""}, "Elija el grupo"),
+            ({"grupo": "x"}, "Elija el grupo"),
         ]:
             r, _ = self.enviar(**cambios)
             self.assertEqual(r.status_code, 400, cambios)

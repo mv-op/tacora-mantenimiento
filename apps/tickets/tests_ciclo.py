@@ -132,7 +132,7 @@ class ReglasTests(Base):
         self.assertEqual(EventoTicket.objects.filter(tipo=TipoEvento.ASIGNAR).count(), 1)
 
     def test_acciones_permitidas(self):
-        self.assertEqual(acciones_permitidas(self.ticket, self.coord), [TipoEvento.ASIGNAR, TipoEvento.ANULAR])
+        self.assertEqual(acciones_permitidas(self.ticket, self.coord), [TipoEvento.ASIGNAR, TipoEvento.ANULAR, TipoEvento.DIVIDIR])
         self.assertEqual(acciones_permitidas(self.ticket, self.tecnico), [])
         self.t(TipoEvento.ASIGNAR, self.coord, tecnico=self.tecnico)
         self.assertEqual(acciones_permitidas(self.ticket, self.tecnico), [TipoEvento.INICIAR])

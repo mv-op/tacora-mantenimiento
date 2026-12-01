@@ -1,67 +1,116 @@
 {% extends "_base_app.html" %}
+{% load iconos %}
 {% block titulo %}Bandeja · Mantenimiento{% endblock %}
 {% block ancho %}max-w-7xl{% endblock %}
 
 {% block paso %}
-  <div class="flex flex-wrap items-center justify-between gap-3">
+  {# Diseño limpio: blanco y gris; el color solo como acento pequeño (punto de columna, borde de criticidad) #}
+  {# y en el texto de lo que apremia (vencidos, críticos).                                                   #}
+  <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
     <div>
-      <h1 class="text-2xl font-bold">Bandeja de reportes</h1>
-      {% if maquinas %}
-        <details class="text-sm text-slate-600">
-          <summary class="cursor-pointer">Sus máquinas ({{ maquinas|length }})</summary>
-          <p class="mt-1 max-w-2xl">{% for m in maquinas %}{{ m.nombre }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
-        </details>
-      {% endif %}
+      <h1 class="text-2xl font-bold">Bandeja</h1>
+      <p class="text-slate-500">
+        {% if pendientes_total %}<strong class="text-slate-900">{{ pendientes_total }}</strong> esperan su acción{% else %}Nada espera su acción{% endif %}
+        · {% if maquina %}{{ maquina.nombre }}{% else %}todas sus máquinas{% endif %}{% if vista == "vencidos" %} · solo vencidos{% elif vista %} · solo críticos{% endif %}
+      </p>
     </div>
+
+    {% if maquinas %}
+      {# Atajos: vencidos y críticos filtran. Texto simple; rojo solo si hay alguno. #}
+      <nav class="flex flex-wrap items-center gap-1 text-sm font-semibold" aria-label="Vista rápida">
+        <a href="?" class="rounded-lg px-3 py-1.5 {% if not vista %}bg-slate-900 text-white{% else %}text-slate-600 hover:bg-slate-200{% endif %}">Todo</a>
+        <a href="?ver=vencidos" class="rounded-lg px-3 py-1.5 {% if vista == 'vencidos' %}bg-slate-900 text-white{% elif resumen.vencidos %}text-red-600 hover:bg-red-50{% else %}text-slate-400{% endif %}">
+          {% icono "reloj" %} {{ resumen.vencidos }} vencido{{ resumen.vencidos|pluralize }}
+        </a>
+        <a href="?ver=criticos" class="rounded-lg px-3 py-1.5 {% if vista == 'criticos' %}bg-slate-900 text-white{% elif resumen.criticos %}text-red-600 hover:bg-red-50{% else %}text-slate-400{% endif %}">
+          {{ resumen.criticos }} crítico{{ resumen.criticos|pluralize }}
+        </a>
+      </nav>
+    {% endif %}
   </div>
 
   {% if not maquinas %}
-    <div class="mt-4 rounded-2xl bg-amber-100 p-5 text-amber-900">
+    <div class="mt-4 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
       <div class="text-lg font-bold">Aún no tiene máquinas asignadas</div>
-      <div class="mt-1">Pida al administrador que le asigne sus máquinas (en su ficha de usuario, «Máquinas que coordina»). Mientras tanto no verá reportes.</div>
+      <div class="mt-1 text-slate-600">Pida al administrador que le asigne sus máquinas (en su ficha de usuario, «Máquinas que coordina»). Mientras tanto no verá reportes.</div>
     </div>
   {% else %}
-    {# Celular: botones para saltar a cada columna (las columnas se deslizan de lado). #}
-    <div class="mt-4 flex gap-2 overflow-x-auto pb-1 lg:hidden">
-      {% for seccion in secciones %}
-        <a href="#col-{{ seccion.clave }}" class="shrink-0 rounded-full px-4 py-2 text-sm font-semibold {{ seccion.salto }}">
-          {{ seccion.titulo }} · {{ seccion.tickets|length }}
+
+    {# Filtro de máquina: arriba, con botones. El número es lo que espera su acción en esa máquina. #}
+    {% if maquinas|length > 1 %}
+      <div class="mt-4 flex flex-wrap gap-2" role="group" aria-label="Máquina">
+        <a href="?maquina={% if vista %}&ver={{ vista }}{% endif %}"
+           class="rounded-xl px-4 py-2.5 font-semibold {% if not maquina %}bg-blue-600 text-white{% else %}bg-white text-slate-700 ring-1 ring-slate-300 hover:ring-slate-400{% endif %}">
+          {% icono "planta" %} Todas mis máquinas <span class="ml-1 {% if not maquina %}text-white/80{% else %}text-slate-400{% endif %}">{{ pendientes_todas }}</span>
+        </a>
+        {% for m in maquinas %}
+          <a href="?maquina={{ m.pk }}{% if vista %}&ver={{ vista }}{% endif %}"
+             class="rounded-xl px-4 py-2.5 font-semibold
+                    {% if maquina and maquina.pk == m.pk %}bg-blue-600 text-white
+                    {% elif m.pendientes %}bg-white text-slate-700 ring-1 ring-slate-300 hover:ring-slate-400
+                    {% else %}bg-white text-slate-400 ring-1 ring-slate-200{% endif %}">
+            {{ m.nombre }} <span class="ml-1 {% if maquina and maquina.pk == m.pk %}text-white/80{% else %}text-slate-400{% endif %}">{{ m.pendientes }}</span>
+          </a>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {# Celular: saltos a cada columna (en el PC se ven las tres juntas). #}
+    <div class="mt-3 flex gap-2 overflow-x-auto pb-1 lg:hidden">
+      {% for columna in columnas %}
+        <a href="#col-{{ columna.clave }}" class="inline-flex shrink-0 items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-semibold text-slate-700 ring-1 ring-slate-200">
+          <span class="h-2 w-2 rounded-full {{ columna.punto }}"></span> {{ columna.titulo }} · {{ columna.tickets|length }}
         </a>
       {% endfor %}
     </div>
 
-    {# Tablero: en el PC, 4 columnas lado a lado; en el celular, columnas que se deslizan. #}
-    <div class="-mx-4 mt-3 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-4
-                lg:mx-0 lg:grid lg:snap-none lg:grid-cols-4 lg:overflow-visible lg:px-0">
-      {% for seccion in secciones %}
-        <section id="col-{{ seccion.clave }}" class="w-[85%] shrink-0 snap-start self-start rounded-2xl bg-slate-200/70 sm:w-[45%] lg:w-auto">
-          <header class="rounded-t-2xl px-4 py-3 {{ seccion.cabecera }}">
+    {# Columnas de acción: en el PC, tres lado a lado; en el celular, se deslizan de lado. #}
+    <div class="-mx-4 mt-3 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4
+                lg:mx-0 lg:grid lg:snap-none lg:grid-cols-3 lg:overflow-visible lg:px-0">
+      {% for columna in columnas %}
+        <section id="col-{{ columna.clave }}" class="w-[85%] shrink-0 snap-start self-start rounded-2xl bg-slate-100 sm:w-[45%] lg:w-auto">
+          <header class="px-4 pb-2 pt-3">
             <div class="flex items-center justify-between gap-2">
-              <h2 class="text-lg font-bold">{{ seccion.titulo }}</h2>
-              <span class="min-w-8 rounded-full bg-white/25 px-2.5 py-0.5 text-center font-bold">{{ seccion.tickets|length }}</span>
+              <h2 class="flex items-center gap-2 font-bold text-slate-900">
+                <span class="h-2.5 w-2.5 rounded-full {{ columna.punto }}"></span> {{ columna.titulo }}
+              </h2>
+              <span class="text-sm font-semibold text-slate-500">{{ columna.tickets|length }}</span>
             </div>
-            <p class="text-xs opacity-90">{{ seccion.ayuda }}</p>
+            <p class="text-xs text-slate-500">{{ columna.ayuda }}</p>
           </header>
-          <div class="space-y-2 p-2">
-            {% for ticket in seccion.tickets %}
-              {% include "tickets/_tarjeta.html" with destino="bandeja_ticket" mostrar_tecnico=True mostrar_estado=seccion.mostrar_estado %}
+          <div class="space-y-2 px-2 pb-2">
+            {% for ticket in columna.tickets %}
+              {% include "tickets/_tarjeta.html" with destino="bandeja_ticket" mostrar_tecnico=True %}
             {% empty %}
-              <p class="rounded-xl p-4 text-center text-sm text-slate-500">Nada pendiente aquí.</p>
+              <p class="rounded-xl border border-dashed border-slate-300 p-4 text-center text-sm text-slate-400">Nada pendiente.</p>
             {% endfor %}
           </div>
         </section>
       {% endfor %}
     </div>
 
-    <section class="mt-6">
-      <h2 class="text-lg font-bold">Técnicos</h2>
-      <div class="mt-2 flex flex-wrap gap-2">
-        {% for tecnico in tecnicos %}
-          <span class="rounded-full bg-white px-4 py-2 text-sm shadow-sm ring-1 ring-slate-200">
-            👷 <strong>{{ tecnico }}</strong> · {{ tecnico.carga }} activa{{ tecnico.carga|pluralize }}
-          </span>
+    {# Lo que está en manos de técnicos: plegado y en filas compactas, para no saturar. #}
+    <details class="mt-2 rounded-2xl bg-white shadow-sm ring-1 ring-slate-200" {% if not pendientes_total or vista %}open{% endif %}>
+      <summary class="flex cursor-pointer flex-wrap items-center justify-between gap-2 px-4 py-3">
+        <span class="font-bold text-slate-900">En manos de técnicos <span class="ml-1 font-semibold text-slate-400">{{ en_manos|length }}</span></span>
+        <span class="text-sm text-slate-500">Asignados, en trabajo o con tareas · toque para ver</span>
+      </summary>
+      <div class="space-y-1.5 px-3 pb-3">
+        {% for ticket in en_manos %}
+          {% include "tickets/_fila.html" with destino="bandeja_ticket" %}
         {% empty %}
-          <p class="text-slate-500">No hay técnicos activos.</p>
+          <p class="p-3 text-center text-sm text-slate-400">Ningún técnico tiene trabajo abierto{% if maquina %} en esta máquina{% endif %}.</p>
+        {% endfor %}
+      </div>
+    </details>
+
+    <section class="mt-6">
+      <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500">Técnicos</h2>
+      <div class="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm text-slate-700">
+        {% for tecnico in tecnicos %}
+          <span>{% icono "usuario" %} <strong>{{ tecnico }}</strong> <span class="text-slate-400">· {{ tecnico.carga }} activa{{ tecnico.carga|pluralize }}</span></span>
+        {% empty %}
+          <span class="text-slate-500">No hay técnicos activos.</span>
         {% endfor %}
       </div>
     </section>

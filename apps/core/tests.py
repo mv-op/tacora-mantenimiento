@@ -45,7 +45,7 @@ class MenuTests(TestCase):
     def test_menu_del_operador_no_muestra_bandeja(self):
         self.entrar(Rol.OPERADOR)
         r = self.client.get("/reportes/")
-        self.assertEqual([o.etiqueta for o, _ in r.context["menu"]], ["Reportar falla", "Mis reportes", "Cuenta"])
+        self.assertEqual([o.etiqueta for o, _ in r.context["menu"]], ["Reportar falla", "Bitácora", "Mis reportes", "Cuenta"])
         self.assertEqual([o.etiqueta for o, activa in r.context["menu"] if activa], ["Mis reportes"])
 
     def test_sin_sesion_no_hay_menu(self):

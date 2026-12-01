@@ -53,7 +53,7 @@ class PantallasTests(TestCase):
         self.assertContains(r, "La cuchilla no corta parejo.")
         self.assertNotContains(r, "Ruido raro en la extrusora.")
         r = self.client.get(f"/bandeja/{self.pk}/")
-        self.assertContains(r, "Asignar técnico")
+        self.assertContains(r, "Asignar a un solo técnico")
         self.assertContains(r, "0 tareas activas")
         self.client.post(f"/bandeja/{self.pk}/asignar/", {"tecnico": self.tecnico.pk})
         self.assertEqual(self.estado(), Estado.ASIGNADO)
@@ -137,7 +137,7 @@ class PantallasTests(TestCase):
         CoordinadorMaquina.objects.create(coordinador=self.coord, maquina=self.otra_maquina)
         self.como(self.coord)
         r = self.client.get("/bandeja/")
-        por_asignar = r.context["secciones"][0]["tickets"]
+        por_asignar = r.context["columnas"][0]["tickets"]
         self.assertEqual([t.criticidad for t in por_asignar], ["critica", "urgente"])
 
 

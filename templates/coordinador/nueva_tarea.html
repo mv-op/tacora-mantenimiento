@@ -1,0 +1,85 @@
+{% extends "_base_app.html" %}
+{% load iconos %}
+{% block titulo %}Tareas del reporte #{{ ticket.pk }} · Mantenimiento{% endblock %}
+{% block ancho %}max-w-6xl{% endblock %}
+
+{% block paso %}
+  <a href="{% url 'bandeja_ticket' ticket.pk %}" class="mb-4 inline-block rounded-lg bg-white px-3 py-2 font-semibold shadow">‹ Volver al reporte #{{ ticket.pk }}</a>
+
+  <div class="grid gap-4 lg:grid-cols-5">
+    {# Izquierda: el reporte (para tenerlo a la vista) y las tareas ya creadas. #}
+    <div class="lg:col-span-2">
+      <section class="rounded-2xl bg-white p-5 shadow">
+        <div class="flex flex-wrap items-center gap-2">
+          {% include "operador/_criticidad.html" %}
+          <span class="ml-auto text-sm font-semibold text-slate-500">Reporte #{{ ticket.pk }}</span>
+        </div>
+        <h1 class="mt-3 text-xl font-bold leading-tight">{{ ticket.nodo.nombre }}</h1>
+        <p class="text-sm text-slate-500">{{ ticket.nodo.ruta_padre }}</p>
+        <h2 class="mt-4 text-xs font-bold uppercase tracking-wider text-slate-500">Reporte del operador</h2>
+        <p class="mt-1 whitespace-pre-line rounded-xl bg-slate-50 p-3 text-slate-800">{{ ticket.descripcion }}</p>
+        {% if ticket.diagnostico_coordinador %}
+          <h2 class="mt-3 text-xs font-bold uppercase tracking-wider text-slate-500">Descripción del coordinador</h2>
+          <p class="mt-1 whitespace-pre-line rounded-xl border-l-4 border-slate-400 bg-slate-50 p-3 text-slate-800">{{ ticket.diagnostico_coordinador }}</p>
+        {% endif %}
+        {% if ticket.tecnico %}
+          <p class="mt-3 rounded-xl bg-slate-50 p-3 text-sm text-slate-700">
+            {% icono "usuario" %} <strong>Técnico principal: {{ ticket.tecnico }}</strong> ({{ ticket.get_estado_display|lower }}). Sigue con su orden sin cambios; estas tareas son de apoyo.
+          </p>
+        {% endif %}
+      </section>
+
+      {% include "tickets/_tareas.html" with destino="bandeja_ticket" %}
+
+      {% if tareas %}
+        <a href="{% url 'bandeja_ticket' ticket.pk %}" class="mt-4 block w-full rounded-xl bg-slate-700 px-6 py-4 text-center text-lg font-bold text-white">{% icono "check" %} Listo, volver al reporte</a>
+      {% endif %}
+    </div>
+
+    {# Derecha: formulario de la tarea nueva. #}
+    <form method="post" class="space-y-5 rounded-2xl bg-white p-5 shadow lg:col-span-3">
+      {% csrf_token %}
+      <div>
+        <h2 class="text-2xl font-bold">{% if ticket.tecnico %}{% if tareas %}Agregar otra tarea de apoyo{% else %}Tarea de apoyo{% endif %}{% elif tareas %}Agregar otra tarea{% else %}Primera tarea{% endif %}</h2>
+        <p class="text-slate-500">Cada tarea se asigna de inmediato a su técnico y le llega el aviso. Su plazo es el mismo del reporte.</p>
+      </div>
+
+      <fieldset>
+        <legend class="text-lg font-semibold">1. Especialidad</legend>
+        <div class="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
+          {% for valor, etiqueta in especialidades %}
+            <label class="cursor-pointer rounded-xl bg-white p-3 ring-1 ring-slate-300 hover:ring-slate-400 has-checked:bg-blue-50 has-checked:ring-2 has-checked:ring-blue-600 text-center text-lg font-bold">
+              <input type="radio" name="especialidad" value="{{ valor }}" class="sr-only" {% if datos.especialidad == valor %}checked{% endif %}>
+              {{ etiqueta }}
+            </label>
+          {% endfor %}
+        </div>
+      </fieldset>
+
+      <label class="block">
+        <span class="text-lg font-semibold">2. ¿Qué hay que hacer?</span>
+        <textarea name="descripcion" rows="4" required data-minimo="{{ minimo }}"
+                  placeholder="Ej.: Cambiar el soporte de la cámara 2 y ajustar la fijación."
+                  class="mt-1 w-full rounded-xl border-2 border-slate-300 px-4 py-3 text-lg">{{ datos.descripcion }}</textarea>
+      </label>
+
+      <fieldset>
+        <legend class="text-lg font-semibold">3. Técnico</legend>
+        <p class="text-sm text-slate-500">Primero aparecen los menos ocupados.</p>
+        <div class="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
+          {% for tecnico in tecnicos %}
+            <label class="cursor-pointer rounded-xl bg-white p-3 ring-1 ring-slate-300 hover:ring-slate-400 has-checked:bg-blue-50 has-checked:ring-2 has-checked:ring-blue-600">
+              <input type="radio" name="tecnico" value="{{ tecnico.pk }}" class="sr-only" {% if datos.tecnico == tecnico.pk|stringformat:"s" %}checked{% endif %}>
+              <span class="block font-semibold">{% icono "usuario" %} {{ tecnico }}</span>
+              <span class="block text-xs text-slate-600">{{ tecnico.carga }} tarea{{ tecnico.carga|pluralize }} activa{{ tecnico.carga|pluralize }}</span>
+            </label>
+          {% empty %}
+            <p class="col-span-full rounded-xl bg-slate-50 p-3 text-slate-700">No hay técnicos activos. Pida al administrador que los cree.</p>
+          {% endfor %}
+        </div>
+      </fieldset>
+
+      <button type="submit" class="w-full rounded-xl bg-blue-600 px-6 py-5 text-xl font-bold text-white">Crear tarea y asignar</button>
+    </form>
+  </div>
+{% endblock %}

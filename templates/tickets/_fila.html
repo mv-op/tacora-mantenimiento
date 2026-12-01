@@ -1,0 +1,17 @@
+{% load iconos %}
+{# Fila compacta de un ticket (lista "En manos de técnicos"). Mismo lenguaje que la tarjeta: borde de criticidad #}
+{# y texto gris. Recibe: ticket (con .sla), destino (nombre de URL).                                              #}
+<a href="{% url destino ticket.pk %}"
+   class="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg border-l-4 bg-white px-3 py-2 ring-1 ring-slate-200 hover:ring-2 hover:ring-blue-400 active:bg-slate-50
+          {% if ticket.criticidad == 'critica' %}border-red-500{% elif ticket.criticidad == 'urgente' %}border-amber-400{% else %}border-slate-300{% endif %}">
+  <div class="min-w-0 flex-1 basis-56">
+    <div class="truncate font-semibold text-slate-900"><span class="text-xs font-normal text-slate-400">#{{ ticket.pk }}</span> {{ ticket.nodo.nombre }}</div>
+    <div class="truncate text-xs text-slate-500">{{ ticket.nodo.ruta_padre }}{% if ticket.turno %} · T{{ ticket.turno }} G{{ ticket.grupo }}{% endif %}</div>
+  </div>
+  <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600">
+    <span>{{ ticket.get_estado_display }}{% if ticket.estado == 'con_tareas' and ticket.tareas_total %} · {{ ticket.tareas_terminadas }} de {{ ticket.tareas_total }}{% endif %}</span>
+    {% if ticket.tecnico %}<span>{% icono "usuario" %} {{ ticket.tecnico }}</span>{% endif %}
+    {% if ticket.tareas_total and ticket.estado != 'con_tareas' %}<span>{% icono "herramienta" %} Apoyo {{ ticket.tareas_terminadas }}/{{ ticket.tareas_total }}</span>{% endif %}
+    {% include "tickets/_semaforo.html" with s=ticket.sla compacto=True %}
+  </div>
+</a>

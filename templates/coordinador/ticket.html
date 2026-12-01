@@ -1,14 +1,21 @@
 {% extends "_base_app.html" %}
+{% load iconos %}
 {% block titulo %}Ticket #{{ ticket.pk }} · Mantenimiento{% endblock %}
 {% block ancho %}max-w-6xl{% endblock %}
 
 {% block paso %}
-  <a href="{% url 'bandeja' %}" class="mb-4 inline-block rounded-lg bg-white px-3 py-2 font-semibold shadow">‹ Bandeja</a>
+  <div class="mb-4 flex flex-wrap gap-2">
+    <a href="{% url 'bandeja' %}" class="inline-block rounded-lg bg-white px-3 py-2 font-semibold shadow">‹ Bandeja</a>
+    {% if ticket.padre_id %}
+      <a href="{% url 'bandeja_ticket' ticket.padre_id %}" class="inline-block rounded-lg bg-white px-3 py-2 font-semibold shadow">‹ Reporte madre #{{ ticket.padre_id }}</a>
+    {% endif %}
+  </div>
 
   <div class="grid gap-4 lg:grid-cols-5">
-    {# Izquierda: la ficha, el cierre y el historial. #}
+    {# Izquierda: la ficha, las tareas, el cierre y el historial. #}
     <div class="lg:col-span-3">
-      {% include "tickets/_ficha.html" %}
+      {% include "tickets/_ficha.html" with enlazar_padre=True %}
+      {% include "tickets/_tareas.html" with destino="bandeja_ticket" %}
       {% include "tickets/_cierres.html" %}
       {% include "tickets/_historial.html" %}
     </div>
@@ -18,9 +25,9 @@
       <div class="space-y-4 lg:sticky lg:top-40">
 
         {% if tecnicos %}
-          <section class="rounded-2xl bg-white p-5 shadow">
+          <section class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
             <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">
-              {% if "asignar" in acciones %}Asignar técnico{% else %}Reasignar a otro técnico{% endif %}
+              {% if "asignar" in acciones %}Opción 1 · Asignar a un solo técnico{% else %}Reasignar a otro técnico{% endif %}
             </h2>
             <p class="mt-1 text-sm text-slate-500">Toque al técnico. Primero aparecen los menos ocupados.</p>
             <div class="mt-3 grid grid-cols-2 gap-2">
@@ -30,8 +37,8 @@
                     {% csrf_token %}
                     <input type="hidden" name="tecnico" value="{{ tecnico.pk }}">
                     <input type="hidden" name="tipo" value="{% if 'asignar' in acciones %}asignar{% else %}reasignar{% endif %}">
-                    <button type="submit" class="h-full w-full rounded-xl border-2 border-indigo-200 bg-indigo-50 p-3 text-left active:bg-indigo-100">
-                      <span class="block font-semibold">👷 {{ tecnico }}</span>
+                    <button type="submit" class="h-full w-full rounded-xl bg-white p-3 text-left ring-1 ring-slate-300 hover:ring-2 hover:ring-blue-500 active:bg-slate-50">
+                      <span class="block font-semibold">{% icono "usuario" %} {{ tecnico }}</span>
                       <span class="block text-xs text-slate-600">{{ tecnico.carga }} tarea{{ tecnico.carga|pluralize }} activa{{ tecnico.carga|pluralize }}</span>
                     </button>
                   </form>
@@ -41,11 +48,61 @@
           </section>
         {% endif %}
 
+        {% if "dividir" in acciones %}
+          <section class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">Opción 2 · Dividir en tareas</h2>
+            <p class="mt-1 text-sm text-slate-500">Cuando la falla necesita varias especialidades (por ejemplo, mecánica y software). Cada tarea tiene su descripción y su técnico.</p>
+            <a href="{% url 'bandeja_nueva_tarea' ticket.pk %}" class="mt-3 block w-full rounded-xl bg-blue-600 px-6 py-4 text-center text-lg font-bold text-white">{% icono "herramienta" %} Dividir en tareas</a>
+          </section>
+        {% elif "agregar_tarea" in acciones %}
+          <section class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">{% if ticket.tecnico %}Tareas de apoyo{% else %}Tareas{% endif %}</h2>
+            <p class="mt-1 text-sm text-slate-500">
+              {% if ticket.tecnico %}
+                ¿Hace falta otra especialidad? Agregue una tarea para otro técnico. {{ ticket.tecnico }} sigue con su orden sin cambios.
+              {% else %}
+                El reporte se cerrará solo cuando todas las tareas estén cerradas. Abra cada tarea para validar su cierre.
+              {% endif %}
+            </p>
+            <a href="{% url 'bandeja_nueva_tarea' ticket.pk %}" class="mt-3 block w-full rounded-xl bg-blue-600 px-6 py-4 text-center text-lg font-bold text-white">+ Agregar tarea</a>
+          </section>
+        {% endif %}
+
+        {% if puede_editar %}
+          <details class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200" {% if not ticket.diagnostico_coordinador and ticket.estado == "reportado" %}open{% endif %}>
+            <summary class="cursor-pointer text-xs font-bold uppercase tracking-wider text-slate-500">{% icono "lapiz" %} Descripción del coordinador y criticidad</summary>
+            <p class="mt-2 text-sm text-slate-500">Amplíe lo que pasó con más detalle. El texto del operador se conserva tal cual; el suyo aparece debajo.</p>
+            <form method="post" action="{% url 'bandeja_editar' ticket.pk %}" class="mt-3 space-y-3">
+              {% csrf_token %}
+              <label class="block">
+                <span class="font-semibold">Descripción del coordinador</span>
+                <textarea name="diagnostico" rows="5" data-minimo="{{ minimo_descripcion }}"{% if not ticket.diagnostico_coordinador %} data-opcional{% endif %}
+                          class="mt-1 w-full rounded-xl border-2 border-slate-300 px-4 py-3 text-lg">{{ ticket.diagnostico_coordinador }}</textarea>
+              </label>
+              <fieldset>
+                <legend class="font-semibold">Criticidad</legend>
+                <div class="mt-1 grid grid-cols-3 gap-2">
+                  {% for valor, etiqueta in criticidades %}
+                    <label class="cursor-pointer rounded-xl border-4 bg-slate-50 p-2 text-center font-bold
+                                  {% if valor == 'critica' %}border-red-200 has-checked:border-red-600 has-checked:bg-red-50
+                                  {% elif valor == 'urgente' %}border-amber-200 has-checked:border-amber-500 has-checked:bg-amber-50
+                                  {% else %}border-slate-200 has-checked:border-slate-500 has-checked:bg-slate-100{% endif %}">
+                      <input type="radio" name="criticidad" value="{{ valor }}" class="sr-only" {% if valor == ticket.criticidad %}checked{% endif %}>
+                      {{ etiqueta }}
+                    </label>
+                  {% endfor %}
+                </div>
+              </fieldset>
+              <button type="submit" class="w-full rounded-xl bg-blue-600 px-6 py-4 text-lg font-bold text-white">Guardar cambios</button>
+            </form>
+          </details>
+        {% endif %}
+
         {% if "reanudar" in acciones and contra_reporte %}
-          <section class="rounded-2xl border-l-8 border-orange-500 bg-white p-5 shadow">
-            <h2 class="text-xs font-bold uppercase tracking-wider text-orange-700">Contra-reporte del técnico</h2>
+          <section class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500"><span class="mr-1 inline-block h-2 w-2 rounded-full bg-amber-500"></span>Contra-reporte del técnico</h2>
             <p class="mt-1 text-sm text-slate-500">{{ contra_reporte.tecnico }} · {{ contra_reporte.fecha|date:"j M, H:i" }}</p>
-            <p class="mt-2 whitespace-pre-line rounded-xl bg-orange-50 p-3">{{ contra_reporte.motivo }}</p>
+            <p class="mt-2 whitespace-pre-line rounded-xl bg-slate-50 p-3">{{ contra_reporte.motivo }}</p>
             <form method="post" action="{% url 'bandeja_accion' ticket.pk 'responder' %}" class="mt-3 space-y-3">
               {% csrf_token %}
               <label class="block">
@@ -55,19 +112,30 @@
               </label>
               <button type="submit" class="w-full rounded-xl bg-green-600 px-6 py-4 text-lg font-bold text-white">Responder y reanudar</button>
             </form>
+            {% if "agregar_tarea" in acciones %}
+              <p class="mt-3 text-sm text-slate-600">¿El técnico necesita otra especialidad?
+                <a href="{% url 'bandeja_nueva_tarea' ticket.pk %}" class="font-semibold text-slate-700 underline">+ Agregar tarea de apoyo</a>
+                y luego responda aquí.</p>
+            {% endif %}
           </section>
         {% endif %}
 
         {% if "validar" in acciones %}
-          <section class="rounded-2xl border-l-8 border-teal-500 bg-white p-5 shadow">
-            <h2 class="text-xs font-bold uppercase tracking-wider text-teal-700">Revisar el cierre</h2>
+          <section class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500"><span class="mr-1 inline-block h-2 w-2 rounded-full bg-green-600"></span>Revisar el cierre</h2>
             <p class="mt-1 text-sm text-slate-500">Lea el cierre técnico y decida.</p>
+            {% if tareas_abiertas %}
+              <p class="mt-2 rounded-xl bg-slate-50 p-3 text-sm text-slate-700">
+                Quedan {{ tareas_abiertas }} tarea{{ tareas_abiertas|pluralize }} de apoyo abierta{{ tareas_abiertas|pluralize }}.
+                Al validar, el trabajo de {{ ticket.tecnico }} queda aprobado y el reporte se cerrará solo cuando terminen.
+              </p>
+            {% endif %}
             <form method="post" action="{% url 'bandeja_accion' ticket.pk 'validar' %}" class="mt-3">
               {% csrf_token %}
-              <button type="submit" class="w-full rounded-xl bg-green-600 px-6 py-4 text-lg font-bold text-white">✓ Validar y cerrar</button>
+              <button type="submit" class="w-full rounded-xl bg-green-600 px-6 py-4 text-lg font-bold text-white">{% if tareas_abiertas %}{% icono "check" %} Validar trabajo de {{ ticket.tecnico }}{% else %}{% icono "check" %} Validar y cerrar{% endif %}</button>
             </form>
-            <details class="mt-3 rounded-xl bg-rose-50 p-3">
-              <summary class="cursor-pointer font-semibold text-rose-800">✗ Rechazar el cierre…</summary>
+            <details class="mt-3 rounded-xl p-3 ring-1 ring-slate-200">
+              <summary class="cursor-pointer font-semibold text-red-600">{% icono "cerrar" %} Rechazar el cierre…</summary>
               <form method="post" action="{% url 'bandeja_accion' ticket.pk 'rechazar' %}" class="mt-3 space-y-3">
                 {% csrf_token %}
                 <label class="block">
@@ -75,15 +143,15 @@
                   <textarea name="comentario" rows="3" required data-minimo="{{ minimo }}"
                             class="mt-1 w-full rounded-xl border-2 border-slate-300 px-4 py-3 text-lg"></textarea>
                 </label>
-                <button type="submit" class="w-full rounded-xl bg-rose-600 px-6 py-4 text-lg font-bold text-white">Rechazar y devolver al técnico</button>
+                <button type="submit" class="w-full rounded-xl bg-red-600 px-6 py-4 text-lg font-bold text-white">Rechazar y devolver al técnico</button>
               </form>
             </details>
           </section>
         {% endif %}
 
         {% if "anular" in acciones %}
-          <details class="rounded-2xl bg-white p-5 shadow">
-            <summary class="cursor-pointer text-sm font-semibold text-slate-600">Anular este reporte (duplicado o improcedente)…</summary>
+          <details class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+            <summary class="cursor-pointer text-sm font-semibold text-slate-600">{% if ticket.padre_id %}Anular esta tarea (ya no hace falta)…{% else %}Anular este reporte (duplicado o improcedente)…{% endif %}</summary>
             <form method="post" action="{% url 'bandeja_accion' ticket.pk 'anular' %}" class="mt-3 space-y-3">
               {% csrf_token %}
               <label class="block">
@@ -98,7 +166,7 @@
 
         {% if not acciones %}
           <section class="rounded-2xl bg-white p-5 text-center text-slate-500 shadow">
-            {% if ticket.estado == "cerrado" %}✓ Ticket cerrado. No hay acciones pendientes.
+            {% if ticket.estado == "cerrado" %}{% icono "check" %} Ticket cerrado. No hay acciones pendientes.
             {% elif ticket.estado == "anulado" %}Reporte anulado.
             {% else %}Ahora le toca al técnico. Usted recibirá un aviso cuando haya algo que hacer.{% endif %}
           </section>

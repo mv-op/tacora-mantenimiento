@@ -1,0 +1,159 @@
+{% extends "_base_app.html" %}
+{% load iconos %}
+{% block titulo %}Bitácora · Mantenimiento{% endblock %}
+{% block ancho %}max-w-4xl{% endblock %}
+
+{% block paso %}
+  <h1 class="text-2xl font-bold">{% icono "libro" %} Bitácora de la planta</h1>
+  <p class="text-slate-600">Todo lo reportado, del más reciente al más antiguo. Léala al empezar su turno.</p>
+
+  {# Filtros: botones grandes. La máquina va primero y bien visible. #}
+  <section class="mt-4 space-y-4 rounded-2xl bg-white p-4 shadow">
+    <div>
+      <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500">¿De qué máquina?</h2>
+      <div class="mt-2 flex flex-wrap gap-2">
+        <a href="{{ url_todas }}" {% if not maquina_elegida %}aria-current="true"{% endif %}
+           class="rounded-xl px-4 py-3 text-base font-bold {% if not maquina_elegida %}bg-blue-600 text-white{% else %}bg-slate-100 text-slate-800 ring-1 ring-slate-300{% endif %}">
+          {% icono "planta" %} Toda la planta <span class="ml-1 rounded-full bg-white/20 px-2 text-sm">{{ total_planta }}</span>
+        </a>
+        {% for maquina in maquinas %}
+          <a href="{{ maquina.url }}" {% if maquina_elegida and maquina_elegida.pk == maquina.pk %}aria-current="true"{% endif %}
+             class="rounded-xl px-4 py-3 text-base font-semibold
+                    {% if maquina_elegida and maquina_elegida.pk == maquina.pk %}bg-blue-600 text-white
+                    {% elif maquina.n %}bg-slate-100 text-slate-800 ring-1 ring-slate-300{% else %}bg-slate-50 text-slate-400 ring-1 ring-slate-200{% endif %}">
+            {{ maquina.nombre }} <span class="ml-1 rounded-full px-2 text-sm {% if maquina_elegida and maquina_elegida.pk == maquina.pk %}bg-white/25{% elif maquina.n %}bg-slate-700 text-white{% else %}bg-slate-200 text-slate-500{% endif %}">{{ maquina.n }}</span>
+          </a>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div>
+        <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500">¿Desde cuándo?</h2>
+        <div class="mt-2 flex flex-wrap gap-2">
+          {% for clave, etiqueta, url in periodos %}
+            <a href="{{ url }}" class="rounded-full px-4 py-2 text-sm font-semibold
+               {% if filtros.periodo == clave %}bg-blue-600 text-white{% else %}bg-slate-100 text-slate-700 ring-1 ring-slate-300{% endif %}">{{ etiqueta }}</a>
+          {% endfor %}
+        </div>
+      </div>
+      <div>
+        <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500">¿Qué turno?</h2>
+        <div class="mt-2 flex flex-wrap gap-2">
+          {% for numero, etiqueta, url in turnos %}
+            <a href="{{ url }}" class="rounded-full px-4 py-2 text-sm font-semibold
+               {% if filtros.turno == numero %}bg-blue-600 text-white{% else %}bg-slate-100 text-slate-700 ring-1 ring-slate-300{% endif %}">{{ etiqueta }}</a>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <a href="{{ url_pendientes }}" class="inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold
+       {% if filtros.pendientes %}bg-blue-600 text-white{% else %}bg-slate-100 text-slate-700 ring-1 ring-slate-300{% endif %}">
+      {% if filtros.pendientes %}{% icono "casilla_marcada" %}{% else %}{% icono "casilla" %}{% endif %} Solo los que siguen pendientes
+    </a>
+  </section>
+
+  {# Resumen de lo que se está viendo. #}
+  <p class="mt-4 text-sm font-semibold text-slate-600">
+    {{ total }} reporte{{ total|pluralize }} · {% if maquina_elegida %}{{ maquina_elegida.nombre }}{% else %}Toda la planta{% endif %}
+    · {{ periodo_etiqueta|lower }}{% if filtros.turno %} · Turno {{ filtros.turno }}{% endif %}{% if filtros.pendientes %} · solo pendientes{% endif %}
+  </p>
+
+  {% for bloque in bloques %}
+    {% if bloque.nuevo_dia %}
+      <h2 class="mt-6 rounded-xl bg-slate-800 px-4 py-2 text-lg font-bold text-white shadow">
+        {% if bloque.etiqueta_dia %}{{ bloque.etiqueta_dia }} · {% endif %}{{ bloque.fecha|date:"l j \d\e F" }}
+      </h2>
+    {% endif %}
+
+    <div class="mt-4 flex items-center gap-2">
+      <span class="rounded-full px-3 py-1 text-sm font-bold {% if bloque.turno %}bg-slate-700 text-white{% else %}bg-slate-300 text-slate-700{% endif %}">
+        {% if bloque.turno %}Turno {{ bloque.turno }}{% else %}Sin turno registrado{% endif %}
+      </span>
+      <span class="text-sm text-slate-500">{{ bloque.tickets|length }} reporte{{ bloque.tickets|length|pluralize }}</span>
+    </div>
+
+    <ol class="ml-3 mt-2 space-y-3 border-l-2 border-slate-300 pl-5">
+      {% for ticket in bloque.tickets %}
+        <li class="relative">
+          {# Punto de la línea de tiempo, del color de la criticidad. #}
+          <span class="absolute -left-[1.82rem] top-5 h-4 w-4 rounded-full ring-4 ring-slate-100
+                       {% if ticket.criticidad == 'critica' %}bg-red-600{% elif ticket.criticidad == 'urgente' %}bg-amber-500{% else %}bg-slate-400{% endif %}"></span>
+
+          <article class="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
+            <div class="flex flex-wrap items-center gap-2">
+              <time class="text-2xl font-bold tabular-nums" datetime="{{ ticket.reportado_en|date:'c' }}">{{ ticket.reportado_en|date:"H:i" }}</time>
+              {% if ticket.turno %}
+                <span class="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-700">Turno {{ ticket.turno }}</span>
+                <span class="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-700">Grupo {{ ticket.grupo }}</span>
+              {% endif %}
+              {% include "operador/_criticidad.html" %}
+              {% include "operador/_estado.html" %}
+              <span class="ml-auto text-xs font-semibold text-slate-400">#{{ ticket.pk }}</span>
+            </div>
+
+            <h3 class="mt-2 text-lg font-bold leading-tight">{{ ticket.nodo.nombre }}</h3>
+            {% if ticket.nodo.ruta_padre %}<p class="text-sm text-slate-500">{{ ticket.nodo.ruta_padre }}</p>{% endif %}
+
+            <p class="mt-2 whitespace-pre-line text-slate-800">{{ ticket.descripcion }}</p>
+            <p class="mt-1 text-sm text-slate-500">Publicó: <strong class="text-slate-700">{{ ticket.reportado_por }}</strong></p>
+
+            {% if ticket.diagnostico_coordinador %}
+              <div class="mt-3 rounded-xl border-l-4 border-blue-500 bg-blue-50 p-3">
+                <div class="text-xs font-bold uppercase tracking-wider text-blue-700">Descripción del coordinador · {{ ticket.diagnostico_por }}</div>
+                <p class="mt-1 whitespace-pre-line text-slate-800">{{ ticket.diagnostico_coordinador }}</p>
+              </div>
+            {% endif %}
+
+            {# Quién lo atiende y qué se hizo. #}
+            {% if ticket.tecnico %}
+              <p class="mt-3 text-sm"><span class="text-slate-500">{% if ticket.lista_tareas %}Técnico principal{% else %}Técnico{% endif %}:</span> <strong>{% icono "usuario" %} {{ ticket.tecnico }}</strong></p>
+            {% endif %}
+            {% if ticket.ultimo_cierre and ticket.estado != "en_proceso" %}
+              <div class="mt-2 rounded-xl bg-green-50 p-3 text-sm">
+                <div><span class="font-bold text-green-800">Qué se hizo:</span> {{ ticket.ultimo_cierre.accion_correctiva }}</div>
+                <div class="mt-1"><span class="font-bold text-green-800">Causa:</span> {{ ticket.ultimo_cierre.causa_raiz }}</div>
+              </div>
+            {% endif %}
+
+            {% if ticket.lista_tareas %}
+              <div class="mt-3 rounded-xl bg-slate-50 p-3">
+                <div class="text-xs font-bold uppercase tracking-wider text-slate-700">
+                  {% if ticket.tecnico %}Tareas de apoyo{% else %}Tareas{% endif %} · {{ ticket.tareas_terminadas }} de {{ ticket.tareas_total }} terminada{{ ticket.tareas_total|pluralize }}
+                </div>
+                <ul class="mt-2 space-y-2">
+                  {% for tarea in ticket.lista_tareas %}
+                    <li class="text-sm">
+                      <span class="font-semibold">{% icono "herramienta" %} {{ tarea.get_especialidad_display }}</span> · {{ tarea.tecnico }} ·
+                      {% include "operador/_estado.html" with ticket=tarea %}
+                      {% if tarea.ultimo_cierre and tarea.estado != "en_proceso" %}
+                        <div class="mt-1 text-slate-700"><span class="font-semibold text-green-800">Qué se hizo:</span> {{ tarea.ultimo_cierre.accion_correctiva }}</div>
+                      {% endif %}
+                    </li>
+                  {% endfor %}
+                </ul>
+              </div>
+            {% endif %}
+
+            {% if ticket.url_detalle %}
+              <a href="{{ ticket.url_detalle }}" class="mt-3 inline-block text-sm font-semibold text-blue-700 underline">Ver ficha completa ›</a>
+            {% endif %}
+          </article>
+        </li>
+      {% endfor %}
+    </ol>
+  {% empty %}
+    <div class="mt-6 rounded-2xl bg-white p-8 text-center text-slate-500 shadow">
+      <div class="text-green-600">{% icono "check" "mx-auto h-10 w-10" %}</div>
+      <div class="mt-2 text-lg font-semibold">No hay reportes con estos filtros.</div>
+      <div class="mt-1">Pruebe con un periodo más largo u otra máquina.</div>
+    </div>
+  {% endfor %}
+
+  {% if hay_mas %}
+    <p class="mt-6 rounded-2xl bg-amber-100 p-4 text-center text-amber-900">
+      Se muestran los {{ limite }} reportes más recientes. Para ver más atrás, elija una máquina o un turno.
+    </p>
+  {% endif %}
+{% endblock %}

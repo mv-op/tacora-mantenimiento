@@ -15,7 +15,7 @@ from django.views.decorators.http import require_POST
 
 from apps.activos import servicios as activos
 from apps.activos.models import Nivel, NodoActivo
-from apps.tickets.models import Criticidad, Ticket
+from apps.tickets.models import Criticidad, Estado, Grupo, Ticket, Turno
 from apps.tickets.servicios import MIN_CARACTERES_DESCRIPCION, crear_ticket
 
 AYUDA_CRITICIDAD = {
@@ -96,8 +96,15 @@ def describir(request, nodo_id):
     criticidades = [(valor, etiqueta, AYUDA_CRITICIDAD[valor]) for valor, etiqueta in Criticidad.choices]
     return render(request, "operador/describir.html", {
         "nodo": nodo, "ancestros": nodo.ancestros, "criticidades": criticidades,
+        "turnos": Turno.values, "grupos": Grupo.values,
         "minimo": MIN_CARACTERES_DESCRIPCION,
     })
+
+
+def _numero(texto, permitidos):
+    """'2' → 2 si está entre los permitidos; si no, None."""
+    texto = (texto or "").strip()
+    return int(texto) if texto.isdigit() and int(texto) in permitidos else None
 
 
 @require_POST
@@ -125,28 +132,37 @@ def enviar_reporte(request):
     criticidad = request.POST.get("criticidad", "")
     if criticidad not in Criticidad.values:
         errores.append("Elija la criticidad.")
+    turno, grupo = _numero(request.POST.get("turno"), Turno.values), _numero(request.POST.get("grupo"), Grupo.values)
+    if turno is None:
+        errores.append("Elija el turno.")
+    if grupo is None:
+        errores.append("Elija el grupo.")
     if errores:
         return JsonResponse({"errores": errores}, status=400)
 
     # La descripción se guarda tal como la escribió el operador.
     ticket, creado = crear_ticket(uuid_cliente=uuid_cliente, nodo=nodo, descripcion=descripcion,
-                                  criticidad=criticidad, reportado_por=request.user)
+                                  criticidad=criticidad, reportado_por=request.user, turno=turno, grupo=grupo)
     return JsonResponse({"ticket": ticket.pk, "creado": creado, "url": reverse("mi_reporte", args=[ticket.pk])},
                         status=201 if creado else 200)
 
 
 @login_required
 def mis_reportes(request):
-    tickets = (Ticket.objects.filter(reportado_por=request.user)
+    # Solo reportes: las tareas hijas las crea el coordinador y no son "reportes" de nadie.
+    tickets = (Ticket.objects.filter(reportado_por=request.user, padre__isnull=True)
                .select_related("nodo", "tecnico").order_by("-reportado_en")[:50])
     return render(request, "operador/mis_reportes.html", {"tickets": tickets})
 
 
 @login_required
 def mi_reporte(request, pk):
-    ticket = get_object_or_404(Ticket.objects.select_related("nodo", "tecnico"), pk=pk, reportado_por=request.user)
+    ticket = get_object_or_404(Ticket.objects.select_related("nodo", "tecnico", "diagnostico_por"), pk=pk,
+                               reportado_por=request.user, padre__isnull=True)
+    tareas = list(ticket.tareas.select_related("tecnico").order_by("pk"))
     return render(request, "operador/mi_reporte.html", {
         "ticket": ticket, "eventos": ticket.eventos.select_related("actor"),
+        "tareas": tareas, "tareas_terminadas": sum(t.estado in (Estado.CERRADO, Estado.ANULADO) for t in tareas),
         "cierres": ticket.cierres.select_related("tecnico"),
         "recien_enviado": request.GET.get("enviado") == "1",
     })

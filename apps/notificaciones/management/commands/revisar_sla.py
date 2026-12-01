@@ -14,7 +14,7 @@ from apps.notificaciones.servicios import notificar_sla
 from apps.tickets import sla
 from apps.tickets.models import Estado, Ticket
 
-ESTADOS_CON_RELOJ = [Estado.REPORTADO, Estado.ASIGNADO, Estado.EN_PROCESO, Estado.EN_PAUSA]
+ESTADOS_CON_RELOJ = [Estado.REPORTADO, Estado.ASIGNADO, Estado.EN_PROCESO, Estado.EN_PAUSA, Estado.CON_TAREAS]
 
 
 class Command(BaseCommand):
@@ -35,7 +35,7 @@ class Command(BaseCommand):
         reglas = sla.reglas_activas()
         ahora = timezone.now()
         avisos = 0
-        tickets = Ticket.objects.filter(estado__in=ESTADOS_CON_RELOJ).select_related("nodo", "tecnico")
+        tickets = Ticket.objects.filter(estado__in=ESTADOS_CON_RELOJ).select_related("nodo", "tecnico", "padre")
         for ticket in tickets:
             avisos += len(notificar_sla(ticket, sla.semaforo(ticket, reglas, ahora)))
         self.stdout.write(f"{timezone.localtime(ahora):%Y-%m-%d %H:%M} · {tickets.count()} tickets revisados · "

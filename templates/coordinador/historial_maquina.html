@@ -18,7 +18,7 @@
         <div class="mt-2 font-semibold">{{ ticket.nodo.ruta }}</div>
         <div class="line-clamp-2 text-slate-600">{{ ticket.descripcion }}</div>
         {% if ticket.ultimo_cierre %}
-          <div class="mt-2 rounded-lg bg-teal-50 p-2 text-sm text-teal-900">
+          <div class="mt-2 rounded-lg bg-green-50 p-2 text-sm text-green-900">
             <strong>Causa raíz:</strong> {{ ticket.ultimo_cierre.causa_raiz|truncatechars:140 }}
           </div>
         {% endif %}

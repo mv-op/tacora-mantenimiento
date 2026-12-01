@@ -1,4 +1,5 @@
 {% extends "_base_app.html" %}
+{% load iconos %}
 {% block titulo %}Pausar orden #{{ ticket.pk }} · Mantenimiento{% endblock %}
 
 {% block paso %}
@@ -6,7 +7,7 @@
 
   <form method="post" class="overflow-hidden rounded-2xl bg-white shadow">
     {% csrf_token %}
-    <div class="bg-orange-500 px-5 py-4 text-white">
+    <div class="bg-amber-500 px-5 py-4 text-white">
       <div class="text-xs font-semibold uppercase tracking-wider opacity-90">Contra-reporte · orden #{{ ticket.pk }}</div>
       <h1 class="text-2xl font-bold">Pausar el trabajo</h1>
       <p class="text-sm opacity-90">{{ ticket.nodo.ruta }}</p>
@@ -19,7 +20,7 @@
                   placeholder="Ej.: Falta el rodamiento 6205 en bodega. Necesito que lo compren."
                   class="mt-2 w-full rounded-xl border-2 border-slate-300 px-4 py-3 text-lg">{{ motivo }}</textarea>
       </label>
-      <button type="submit" class="w-full rounded-xl bg-orange-500 px-6 py-5 text-xl font-bold text-white">⏸ Pausar y enviar</button>
+      <button type="submit" class="w-full rounded-xl bg-amber-500 px-6 py-5 text-xl font-bold text-white">{% icono "pausa" %} Pausar y enviar</button>
     </div>
   </form>
 {% endblock %}

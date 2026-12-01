@@ -1,8 +1,8 @@
+{# Estado del ticket. Color solo donde dice algo: azul = espera asignación, ámbar = en pausa, verde = resuelto/cerrado. #}
 <span class="inline-block rounded-full px-2.5 py-1 text-xs font-semibold
   {% if ticket.estado == 'reportado' %}bg-blue-100 text-blue-800
-  {% elif ticket.estado == 'asignado' %}bg-indigo-100 text-indigo-800
-  {% elif ticket.estado == 'en_proceso' %}bg-amber-100 text-amber-800
-  {% elif ticket.estado == 'en_pausa' %}bg-orange-100 text-orange-800
-  {% elif ticket.estado == 'resuelto' %}bg-teal-100 text-teal-800
+  {% elif ticket.estado == 'en_pausa' %}bg-amber-100 text-amber-900
+  {% elif ticket.estado == 'resuelto' %}bg-green-50 text-green-800 ring-1 ring-green-300
   {% elif ticket.estado == 'cerrado' %}bg-green-100 text-green-800
-  {% else %}bg-slate-200 text-slate-700{% endif %}">{{ ticket.get_estado_display }}</span>
+  {% elif ticket.estado == 'anulado' %}bg-slate-100 text-slate-500
+  {% else %}bg-slate-100 text-slate-700 ring-1 ring-slate-200{% endif %}">{{ ticket.get_estado_display }}{% if ticket.estado == 'con_tareas' and ticket.tareas_total %} · {{ ticket.tareas_terminadas }} de {{ ticket.tareas_total }}{% endif %}</span>

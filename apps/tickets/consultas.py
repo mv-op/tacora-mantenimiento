@@ -1,16 +1,22 @@
 """Consultas de tickets para las pantallas de coordinador y técnico."""
 
 from django.contrib import messages
-from django.db.models import Count, Q
+from django.db.models import Count, F, Q
+from django.db.models.functions import Coalesce
 
 from apps.activos.models import CoordinadorMaquina, Nivel
 from apps.usuarios.models import Rol, Usuario
 
 from . import sla
-from .models import Criticidad, Ticket, TipoEvento
-from .servicios import ESTADOS_ACTIVOS_TECNICO, TransicionInvalida, transicionar
+from .models import Criticidad, Estado, Ticket, TipoEvento
+from .servicios import ESTADOS_ACTIVOS_TECNICO, ESTADOS_TERMINADOS, TransicionInvalida, transicionar
 
 ORDEN_CRITICIDAD = {Criticidad.CRITICA: 0, Criticidad.URGENTE: 1, Criticidad.IMPORTANTE: 2}
+
+# Máquina de un ticket, para anotar consultas: la raíz de su activo, es decir, el ancestro más lejano que exista
+# (el árbol tiene 5 niveles). Uso: Ticket.objects.annotate(raiz=RAIZ).
+RAIZ = Coalesce(F("nodo__padre__padre__padre__padre"), F("nodo__padre__padre__padre"), F("nodo__padre__padre"),
+                F("nodo__padre"), F("nodo"))
 
 
 def maquinas_de(coordinador):
@@ -53,9 +59,14 @@ def ultimo_rechazo(ticket):
 def ejecutar(request, ticket, tipo, **datos):
     """Llama a transicionar() desde una vista y deja el mensaje para el usuario. Devuelve True si se hizo."""
     try:
-        transicionar(ticket, tipo, request.user, **datos)
+        ticket, evento = transicionar(ticket, tipo, request.user, **datos)
     except TransicionInvalida as error:
         messages.error(request, str(error))
         return False
-    messages.success(request, f"Listo: {TipoEvento(tipo).label.lower()}.")
+    if tipo == TipoEvento.VALIDAR and evento.estado_hacia == Estado.CON_TAREAS:
+        abiertas = ticket.tareas.exclude(estado__in=ESTADOS_TERMINADOS).count()
+        messages.success(request, f"Trabajo de {ticket.tecnico} validado. El reporte se cerrará solo cuando "
+                                  f"terminen las tareas pendientes ({abiertas}).")
+    else:
+        messages.success(request, f"Listo: {TipoEvento(tipo).label.lower()}.")
     return True
