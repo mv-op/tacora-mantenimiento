@@ -1,8 +1,10 @@
 # Progreso del proyecto — CMMS Tecnosur Mantenimiento
 
-Última actualización: 1 de diciembre de 2026.
-Siguiente sesión: **subir al servidor las mejoras del 30 nov – 1 dic** (sección 5c), luego seguir con la Fase 7:
-probar en navegador y cargar los datos del piloto (sección 5).
+Última actualización: 1 de diciembre de 2026 (noche).
+**Estado:** todo está en producción (hasta el commit `ab4dafd`), con la base reiniciada desde cero por el usuario y sus
+máquinas y usuarios creados desde el admin. Empieza el **piloto**.
+Siguiente sesión: **recoger lo que pase en el piloto** (qué le cuesta a cada perfil, errores, pedidos) y ajustar.
+Pendientes cercanos: sección 6 (manual y presentación desactualizados, repositorio público, puerto 8000 de Tacora).
 
 ---
 
@@ -16,8 +18,8 @@ probar en navegador y cargar los datos del piloto (sección 5).
 | 4. Pantalla del operador | ✅ Lista | `15522a8` |
 | 5. Coordinador y técnico | ✅ Lista | `3fb42e8` |
 | 6. Notificaciones | ✅ Lista | `d3aa606` |
-| 7. Despliegue piloto | ⏳ **En curso**: app en https://tecnosur.mantenimiento.tacorapp.com, falta probar y cargar datos | `fcd9c76` … `ac33460` |
-| 7b. Mejoras pedidas por el cliente (sección 2b) | ✅ Listas en local, **falta subirlas al servidor** | `a4f64fd` y el commit "Tareas, bitácora, turno y grupo…" |
+| 7. Despliegue piloto | ⏳ **Piloto en marcha** desde el 1 dic 2026: app en https://tecnosur.mantenimiento.tacorapp.com con datos reales. Cierre: una semana sin pérdida de reportes | `fcd9c76` … `ac33460` |
+| 7b. Mejoras pedidas por el cliente (sección 2b) | ✅ **En producción** | `a4f64fd`, `6bbbf7a`, `edfe6b2`, `11d72e5`, `cee3112`, `ab4dafd` |
 | 8. Dashboards | Pendiente | — |
 | 9. Agente de monitoreo | Pendiente | — |
 
@@ -214,7 +216,7 @@ Se descartó: entrar solo por IP (sin HTTPS, habría que apagar la seguridad) y 
 
 ---
 
-## 5c. Subir al servidor las mejoras del 30 nov – 1 dic
+## 5c. Subir al servidor las mejoras del 30 nov – 1 dic (✅ hecho el 1 dic; sirve de guía para próximas subidas)
 
 Cuatro migraciones nuevas, solo agregan columnas, opciones y una tabla (no borran datos): `tickets 0005` (tareas y descripción del
 coordinador), `tickets 0006` (turno y grupo), `notificaciones 0004` (aviso de tarea de apoyo) y
@@ -244,7 +246,14 @@ pedirá turno y grupo (no se pierde).
 - **Repositorio público**: se puso público para clonar fácil. No tiene secretos, pero `docs/PROGRESO.md` menciona la clave inicial de local. Opción: volverlo privado y guardar un token de solo lectura en el servidor para los `git pull`.
 - **Tacora expone el puerto 8000 a internet** (Gunicorn en `0.0.0.0:8000` y firewall abierto): se puede entrar saltando Nginx y HTTPS. Revisar aparte, sin mezclarlo con este despliegue.
 - **Manual y presentación desactualizados** (`docs/Manual-CMMS-Tecnosur.*`, `docs/Presentacion-CMMS-Tecnosur.*`, sin
-  subir a Git): no tienen tareas, bitácora, turno y grupo, ni el diseño nuevo. Actualizarlos y decidir si van al repo.
+  subir a Git): no tienen tareas, bitácora, turno y grupo, máquinas por operador, ni el diseño nuevo. Actualizarlos
+  y decidir si van al repo.
+- **Base anterior del servidor**: al reiniciar desde cero quedó apartada en
+  `~/tacora-mantenimiento-data/antes-de-reiniciar-2026-12-01/` (si se siguió el procedimiento). Borrarla cuando el
+  piloto ande bien.
+- **Snapshot semanal del disco** en Google Cloud: sigue pendiente (sección 5, «Lo que falta»).
+- Máquinas sin coordinador: hoy solo hay un aviso rojo en la Cuenta del administrador. Si en el piloto se olvida
+  asignar, la alternativa es que esos reportes les lleguen a todos los coordinadores (más trabajo: permisos de bandeja).
 - El coordinador **no puede corregir turno y grupo** de un reporte (se puede agregar al panel de edición si hace falta).
 - Después del piloto: observar a cada perfil usando la app y recortar pasos (agilidad) con base en eso.
 - Ideas que quedaron mencionadas y no se hicieron: borrador en el equipo para el formulario de cierre del técnico; Web Push para avisar con la app cerrada; dividir con tareas que dependan unas de otras; tarea en un activo distinto al del reporte.
